@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+import freezer from '../data/dashboards/freezer-fault-detection.json';
+
+// mini line chart from the REAL refit-vs-static numbers
+const rows = freezer.refit_vs_static_degC.by_months_since_training;
+const W = 320, H = 120, pad = 12;
+const max = 1.2;
+const x = (i: number) => pad + (i * (W - pad * 2)) / (rows.length - 1);
+const y = (v: number) => H - pad - (v / max) * (H - pad * 2);
+const line = (k: 'fitted_once' | 'refitted' | 'no_change') => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join(' ');
+---
+<section id="dashboard-teaser" class="py-20 sm:py-24">
+  <div class="container-x">
+    <div class="card relative overflow-hidden p-8 sm:p-12" data-reveal>
+      <div class="bg-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+      <div class="relative grid items-center gap-10 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">04 · Interactive dashboard</p>
+          <h2 class="section-title mt-3">Explore the results, not just the claims.</h2>
+          <p class="mt-4 text-muted">Filter all four projects by area, tool and status; see the research timeline and live GitHub activity; then drill into each paper’s own result charts.</p>
+          <a href={url('dashboard')} class="btn btn-primary mt-8"><Icon name="dashboard" size={17} /> Open the dashboard</a>
+        </div>
+        <figure class="rounded-2xl border border-line bg-bg/70 p-5 backdrop-blur">
+          <figcaption class="flex items-center justify-between font-mono text-[0.7rem] text-muted">
+            <span>Forecast error (°C) by months since training</span><span class="text-faint">ULT freezers</span>
+          </figcaption>
+          <svg viewBox={`0 0 ${W} ${H}`} class="mt-3 w-full" role="img" aria-label="Fitted-once XGBoost error rises from 0.50 to 1.08 °C over time; refitted every 91 days it stays between 0.36 and 0.56 °C.">
+            {[0.4, 0.8].map((v) => <line x1={pad} x2={W - pad} y1={y(v)} y2={y(v)} stroke="var(--grid)" />)}
+            <path d={line('no_change')} fill="none" stroke="var(--s5)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <path d={line('fitted_once')} fill="none" stroke="var(--s2)" stroke-width="2" class="teaser-line" pathLength="1" />
+            <path d={line('refitted')} fill="none" stroke="var(--s1)" stroke-width="2.5" class="teaser-line" pathLength="1" />
+          </svg>
+          <div class="mt-3 flex flex-wrap gap-4 font-mono text-[0.7rem] text-muted">
+            <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 bg-[var(--s2)]"></i> fitted once</span>
+            <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 bg-[var(--s1)]"></i> refitted / 91 d</span>
+            <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 border-t border-dashed border-[var(--s5)]"></i> no change</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s; }
+  :global(.is-in) .teaser-line { stroke-dashoffset: 0; }
+  :global(html:not(.js)) .teaser-line { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) { .teaser-line { stroke-dashoffset: 0; } }
+</style>

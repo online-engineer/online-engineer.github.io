@@ -1,0 +1,211 @@
+---
+import Panel from './Panel.astro';
+import SourceNote from './SourceNote.astro';
+import data from '../../data/dashboards/eu-energy-pathways.json';
+
+const k = data.kpis;
+const kpis = [
+  { label: 'Firms', value: k.firms.toLocaleString('en-US') },
+  { label: 'Countries', value: String(k.countries) },
+  { label: 'Outcome classes', value: k.classes.join(' / ') },
+  { label: 'Models compared', value: String(k.models) },
+];
+---
+<div class="space-y-5">
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {kpis.map((x) => <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-base font-semibold sm:text-lg">{x.value}</dd></div>)}
+  </dl>
+
+  <SourceNote source={data.source} links={[{ label: 'Preprint', href: data.links.preprint }, { label: 'Code & results DOI', href: data.links.code }]} />
+
+  <Panel title="Model comparison" subtitle="Three predictor sets × three models. Dashed line = no-predictor baseline.">
+    <div slot="controls" class="seg max-w-full" id="eu-metric" role="group" aria-label="Metric">
+      <button type="button" data-value="auc" aria-pressed="true">AUC</button>
+      <button type="button" data-value="balanced_accuracy" aria-pressed="false">Balanced acc.</button>
+      <button type="button" data-value="macro_f1" aria-pressed="false">Macro F1</button>
+    </div>
+    <div class="relative h-80"><canvas id="eu-models" role="img" aria-label="Grouped bar chart comparing logistic regression, random forest and XGBoost across predictor sets."></canvas></div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-muted">
+        <input type="checkbox" id="eu-lift" class="h-4 w-4 accent-[var(--accent)]" />
+        Show gain over the no-predictor baseline instead
+      </label>
+      <p class="font-mono text-xs text-faint" id="eu-best" aria-live="polite"></p>
+    </div>
+  </Panel>
+
+  <Panel title="What the model uses to identify each pathway" subtitle="Longer bars show themes that contributed more to the model’s predictions on the test set (mean absolute SHAP value). Sorted by the selected class. Choose a theme, or click a bar, to compare its contribution across the three pathways.">
+    <div slot="controls" class="seg max-w-full" id="eu-class" role="group" aria-label="Class">
+      <button type="button" data-value="compare" aria-pressed="true">Purchased vs on-site</button>
+      <button type="button" data-value="No renewable" aria-pressed="false">No renewable</button>
+      <button type="button" data-value="Purchased" aria-pressed="false">Purchased</button>
+      <button type="button" data-value="On-site" aria-pressed="false">On-site</button>
+    </div>
+    <select slot="controls" id="eu-theme-pick" class="input shrink-0" aria-label="Choose a theme">
+      {data.theme_importance_shap.map((t) => <option value={t.theme} selected={t.theme === 'Country'}>{t.theme}</option>)}
+    </select>
+    <div class="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div class="relative h-[30rem]"><canvas id="eu-shap" role="img" aria-label="Horizontal bar chart of SHAP theme importance."></canvas></div>
+      <div id="eu-theme" class="self-start rounded-xl border border-line bg-surface-2/60 p-5" aria-live="polite"></div>
+    </div>
+  </Panel>
+
+  <Panel title="SHAP landscape (3D)" subtitle="All 13 themes × 3 classes at once: bar height = mean absolute SHAP value (test set). Grey = no renewable, teal = purchased, amber = on-site. Themes are ordered by their total importance. Click a bar to drill into its theme.">
+    <div class="relative h-[20rem] sm:h-[32rem]">
+      <canvas id="eu-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart of mean absolute SHAP value for 13 themes (rows) and three classes (columns). The same values are in the bar chart above."></canvas>
+    </div>
+    <p class="click-hint mt-2">▸ Drag to turn · hover for values · click a bar to open its theme · double-click to reset</p>
+    <details class="data-table mt-4">
+      <summary>View data table</summary>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full min-w-[30rem] text-left font-mono text-xs">
+          <caption class="sr-only">Mean absolute SHAP value by theme and class (test set)</caption>
+          <thead><tr><th scope="col">Theme</th><th scope="col">No renewable</th><th scope="col">Purchased</th><th scope="col">On-site</th></tr></thead>
+          <tbody>
+            {data.theme_importance_shap.map((t: any) => (
+              <tr><th scope="row">{t.theme}</th><td>{t['No renewable'].toFixed(4)}</td><td>{t.Purchased.toFixed(4)}</td><td>{t['On-site'].toFixed(4)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </Panel>
+</div>
+
+<script type="application/json" id="eu-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { makeChart, segmented, series, alpha, css, readData } from '../../scripts/charts';
+  import { mountBars3D } from '../../scripts/bars3d';
+  type D = typeof import('../../data/dashboards/eu-energy-pathways.json');
+  const d = readData<D>('eu-data');
+
+  type Metric = 'auc' | 'balanced_accuracy' | 'macro_f1';
+  let metric: Metric = 'auc';
+  const rows = d.model_comparison.filter((r) => r.model !== 'No predictors');
+  const base = d.model_comparison.find((r) => r.model === 'No predictors')!;
+  const sets = [...new Set(rows.map((r) => r.predictor_set))];
+  const models = [...new Set(rows.map((r) => r.model))];
+  const label: Record<Metric, string> = { auc: 'AUC', balanced_accuracy: 'Balanced accuracy', macro_f1: 'Macro F1' };
+  let lift = false;
+  const val = (s: string, m: string) => rows.find((r) => r.predictor_set === s && r.model === m)![metric];
+  const modelCfg = () => {
+    const col = series();
+    const bars = models.map((m, i) => ({ type: 'bar' as const, label: m, data: sets.map((s) => +(val(s, m) - (lift ? base[metric] : 0)).toFixed(3)), backgroundColor: alpha(col[i], 0.8), borderRadius: 6, order: 2 }));
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: sets,
+        datasets: lift ? bars : [
+          ...bars,
+          { type: 'line' as const, label: `No predictors (${base[metric]})`, data: sets.map(() => base[metric]), borderColor: css('--s4'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, order: 1 },
+        ],
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: { y: lift ? { beginAtZero: true, title: { display: true, text: `${label[metric]} gain over no predictors` } } : { min: 0, max: 1, title: { display: true, text: label[metric] } } },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${lift ? '+' : ''}${c.parsed.y.toFixed(3)}` } } },
+      },
+    };
+  };
+  const mc = makeChart(document.getElementById('eu-models') as HTMLCanvasElement, modelCfg as any);
+  const renderBest = () => {
+    const best = [...rows].sort((a, b) => b[metric] - a[metric])[0];
+    document.getElementById('eu-best')!.textContent = `Best: ${best.model}, ${best.predictor_set} · ${label[metric]} ${best[metric].toFixed(3)} (vs ${base[metric]} with no predictors)`;
+  };
+  renderBest();
+  segmented(document.getElementById('eu-metric'), (v) => { metric = v as Metric; renderBest(); mc.update(modelCfg as any); });
+  document.getElementById('eu-lift')!.addEventListener('change', (e) => { lift = (e.target as HTMLInputElement).checked; mc.update(modelCfg as any); });
+
+  type Cls = 'No renewable' | 'Purchased' | 'On-site';
+  let view: 'compare' | Cls = 'compare';
+  let theme = '';
+  let order: string[] = [];
+  const clsName: Record<Cls, string> = { 'No renewable': 'No renewable', Purchased: 'Purchased from a supplier', 'On-site': 'Generated on-site' };
+  const themes = d.theme_importance_shap;
+  const shapCfg = () => {
+    const col = series();
+    const classes: Cls[] = view === 'compare' ? ['Purchased', 'On-site'] : [view];
+    const sortKey: Cls = view === 'compare' ? 'Purchased' : view;
+    const sorted = [...themes].sort((a, b) => (b as any)[sortKey] - (a as any)[sortKey]);
+    order = sorted.map((t) => t.theme);
+    const colorOf: Record<Cls, string> = { 'No renewable': col[4], Purchased: col[0], 'On-site': col[1] };
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: sorted.map((t) => t.theme),
+        datasets: classes.map((c) => ({
+          label: clsName[c],
+          data: sorted.map((t) => (t as any)[c]),
+          backgroundColor: sorted.map((t) => alpha(colorOf[c], !theme || t.theme === theme ? 0.85 : 0.3)),
+          borderColor: sorted.map((t) => (t.theme === theme ? css('--text') : 'transparent')),
+          borderWidth: 1.5,
+          borderRadius: 4,
+        })),
+      },
+      options: {
+        indexAxis: 'y' as const,
+        maintainAspectRatio: false,
+        onClick: (_e: any, els: any[]) => { if (els.length) pickTheme(order[els[0].index]); },
+        onHover: (e: any, els: any[]) => { (e.native?.target as HTMLElement).style.cursor = els.length ? 'pointer' : 'default'; },
+        scales: {
+          x: { beginAtZero: true, title: { display: true, text: 'Mean |SHAP|' } },
+          // shorten long theme names on phones so they aren't cut off at the edge
+          y: { ticks: { autoSkip: false, callback(this: any, v: any) { const l = String(this.getLabelForValue(v)); return innerWidth < 500 && l.length > 18 ? l.slice(0, 17).trimEnd() + '…' : l; } } },
+        },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${c.parsed.x.toFixed(4)}` } } },
+      },
+    };
+  };
+  const sc = makeChart(document.getElementById('eu-shap') as HTMLCanvasElement, shapCfg as any);
+  segmented(document.getElementById('eu-class'), (v) => { view = v as typeof view; sc.update(shapCfg as any); });
+
+  // theme drill-down: the same theme across all three classes, with its rank in each
+  const box = document.getElementById('eu-theme')!;
+  function pickTheme(name: string) {
+    theme = name;
+    const t = themes.find((x) => x.theme === name)! as any;
+    const col = series();
+    const colorOf: Record<Cls, string> = { 'No renewable': col[4], Purchased: col[0], 'On-site': col[1] };
+    const all: Cls[] = ['No renewable', 'Purchased', 'On-site'];
+    const max = Math.max(...themes.flatMap((x: any) => all.map((c) => x[c])));
+    const rank = (c: Cls) => [...themes].sort((a: any, b: any) => b[c] - a[c]).findIndex((x) => x.theme === name) + 1;
+    const top = all.reduce((a, c) => (t[c] > t[a] ? c : a), all[0]);
+    box.innerHTML = `
+      <p class="font-mono text-[0.7rem] uppercase tracking-wider text-accent-ink">Theme</p>
+      <p class="mt-1 text-lg font-semibold">${name}</p>
+      <div class="mt-4 space-y-3">${all.map((c) => `
+        <div>
+          <div class="flex items-baseline justify-between text-xs"><span class="text-muted">${clsName[c]}</span><span class="font-mono">${t[c].toFixed(4)} · rank ${rank(c)}/${themes.length}</span></div>
+          <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface"><i class="block h-full rounded-full transition-[width] duration-500" style="width:${(t[c] / max) * 100}%;background:${colorOf[c]}"></i></div>
+        </div>`).join('')}
+      </div>
+      <p class="mt-4 text-sm text-muted">Largest mean |SHAP| for the <b class="text-ink">${clsName[top]}</b> class.</p>`;
+    sc.update(shapCfg as any);
+    sky?.selectRow(rows3d.indexOf(name));
+    if (themePick.value !== name) themePick.value = name;
+  }
+  const themePick = document.getElementById('eu-theme-pick') as HTMLSelectElement;
+  themePick.addEventListener('change', () => pickTheme(themePick.value));
+
+  // 3D landscape: themes (rows, by total importance) × classes (columns)
+  const cls3d: Cls[] = ['No renewable', 'Purchased', 'On-site'];
+  const byTotal = [...themes].sort((a: any, b: any) => cls3d.reduce((s, c) => s + b[c], 0) - cls3d.reduce((s, c) => s + a[c], 0));
+  const rows3d = byTotal.map((t) => t.theme);
+  const sky = mountBars3D(document.getElementById('eu-3d') as HTMLCanvasElement, {
+    rows: rows3d,
+    cols: ['No renewable', 'Purchased', 'On-site'],
+    values: byTotal.map((t: any) => cls3d.map((c) => t[c])),
+    min: 0,
+    format: (v) => `mean |SHAP| ${v.toFixed(4)}`,
+    color: (_r, c) => { const col = series(); return [col[4], col[0], col[1]][c]; },
+    height: 3.2,
+    yaw: -0.5,
+    pitch: 0.55,
+    onPick: (r) => {
+      pickTheme(rows3d[r]);
+      box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    },
+  });
+  pickTheme('Country');
+</script>

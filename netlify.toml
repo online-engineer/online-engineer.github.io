@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Set SITE to your Netlify URL (Site settings → Environment variables) for correct canonical/OG links
+  BASE_PATH = "/"

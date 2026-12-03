@@ -1,0 +1,238 @@
+---
+/**
+ * Small looping animation for one skill area (pure SVG + CSS, no libraries).
+ *   cad      – a bracket drafted line by line, with a dimension
+ *   control  – Simulink-style loop (setpoint → MPC → plant → feedback) + step response
+ *   ml       – a neural network firing layer by layer, then SHAP-style bars
+ *   software – a terminal typing a pandas command, then a sparkline
+ *   hands    – refrigeration cycle with refrigerant flowing (hot side / cold side)
+ *   research – a git graph: commits, a branch, a merge, then a DOI tag
+ * Runs only while the parent sets data-run (Skills.astro does that on scroll);
+ * with reduced motion every element shows in its finished state.
+ */
+export type AnimKind = 'cad' | 'control' | 'ml' | 'software' | 'hands' | 'research';
+interface Props { kind: AnimKind; uid: string; class?: string }
+const { kind, uid, class: cls = '' } = Astro.props;
+const f = (n: number) => n.toFixed(1);
+
+// ---- CAD: isometric L-bracket, every edge drawn in turn ----
+const iso = (x: number, y: number, z: number) => [96 + 0.8 * 0.866 * (x - y), 41 + 0.8 * (0.5 * (x + y) - z)];
+const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
+  const c = (x: number, y: number, z: number) => iso(x, y, z);
+  const e: [number[], number[]][] = [];
+  for (const y of [y0, y1]) for (const z of [z0, z1]) e.push([c(x0, y, z), c(x1, y, z)]);
+  for (const x of [x0, x1]) for (const z of [z0, z1]) e.push([c(x, y0, z), c(x, y1, z)]);
+  for (const x of [x0, x1]) for (const y of [y0, y1]) e.push([c(x, y, z0), c(x, y, z1)]);
+  return e;
+};
+const cadEdges = [...box(0, 60, 0, 30, 0, 8), ...box(0, 60, 0, 8, 8, 44)];
+const hole = iso(30, 8, 28);
+const dimA = iso(0, 38, 0), dimB = iso(60, 38, 0);
+
+// ---- Control: step response with overshoot ----
+const resp = Array.from({ length: 60 }, (_, i) => {
+  const t = i / 59;
+  const y = 1 - Math.exp(-4.5 * t) * (Math.cos(14 * t) + 0.32 * Math.sin(14 * t));
+  return `${f(160 + t * 72)},${f(66 - y * 40)}`;
+}).join(' ');
+
+// ---- ML: 3-4-4-2 network ----
+const layers = [3, 4, 4, 2].map((n, li) => Array.from({ length: n }, (_, k) => [18 + li * 44, 42 + (k - (n - 1) / 2) * 17]));
+const links = layers.slice(0, -1).flatMap((L, li) => L.flatMap((a) => layers[li + 1].map((b) => ({ a, b, li }))));
+
+// ---- Software: freezer-like sawtooth sparkline ----
+const spark = Array.from({ length: 48 }, (_, i) => {
+  const k = (i % 12) / 12;
+  const y = k < 0.8 ? k / 0.8 : 1 - (k - 0.8) / 0.2;
+  return `${f(16 + i * 4.4)},${f(70 - y * 18 - (i % 5) * 0.6)}`;
+}).join(' ');
+const cmd = '>>> df.resample("1h").temp.mean()';
+---
+<div class:list={['sk', `sk-${kind}`, cls]} data-anim={kind} aria-hidden="true">
+  <svg viewBox="0 0 240 84" class="block h-full w-full" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id={`g-${uid}`} width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" class="gridl" /></pattern>
+      <marker id={`ar-${uid}`} viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" class="arrow" /></marker>
+    </defs>
+    <rect width="240" height="84" fill={`url(#g-${uid})`} />
+
+    {kind === 'cad' && (
+      <g>
+        <g class="cad-part">
+          {cadEdges.map(([a, b], i) => <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} pathLength="1" class="draw edge" style={`--i:${i}`} />)}
+          <ellipse cx={f(hole[0])} cy={f(hole[1])} rx="4.2" ry="5.6" transform={`rotate(-30 ${f(hole[0])} ${f(hole[1])})`} pathLength="1" class="draw edge" style="--i:24" />
+        </g>
+        <g class="pop" style="--i:26">
+          <line x1={f(dimA[0])} y1={f(dimA[1])} x2={f(dimB[0])} y2={f(dimB[1])} class="dim" marker-start={`url(#ar-${uid})`} marker-end={`url(#ar-${uid})`} />
+          <text x={f((dimA[0] + dimB[0]) / 2 - 4)} y={f((dimA[1] + dimB[1]) / 2 + 9)} class="lbl acc">60</text>
+        </g>
+        <g class="pop" style="--i:28">
+          <rect x="168" y="56" width="66" height="22" class="frame" />
+          <line x1="168" y1="67" x2="234" y2="67" class="frame" />
+          <text x="172" y="64.5" class="lbl">BRACKET</text>
+          <text x="172" y="75.5" class="lbl dim-t">ISO · 1:2</text>
+        </g>
+        <text x="8" y="12" class="lbl dim-t">CAD</text>
+      </g>
+    )}
+
+    {kind === 'control' && (
+      <g>
+        <path d="M10,30 H140 V56 H28 V36" class="wire" marker-end={`url(#ar-${uid})`} />
+        <path d="M10,30 H140 V56 H28 V36" pathLength="1" class="pulse" />
+        <path d="M140,30 H150" class="wire" marker-end={`url(#ar-${uid})`} />
+        <text x="4" y="26" class="lbl dim-t">r</text>
+        <circle cx="28" cy="30" r="6" class="blk" /><text x="25.2" y="32.6" class="lbl">Σ</text>
+        <rect x="44" y="21" width="36" height="18" rx="3" class="blk hot-b" /><text x="52" y="32.5" class="lbl acc">MPC</text>
+        <rect x="96" y="21" width="36" height="18" rx="3" class="blk" /><text x="102" y="32.5" class="lbl">Plant</text>
+        <text x="70" y="66" class="lbl dim-t">feedback</text>
+        <line x1="158" y1="10" x2="158" y2="72" class="axis" /><line x1="158" y1="72" x2="236" y2="72" class="axis" />
+        <line x1="158" y1="26" x2="234" y2="26" class="setpt" />
+        <text x="200" y="22" class="lbl dim-t">setpoint</text>
+        <polyline points={resp} pathLength="1" class="draw curve" style="--i:3" />
+        <text x="162" y="81" class="lbl dim-t">step response</text>
+      </g>
+    )}
+
+    {kind === 'ml' && (
+      <g>
+        {links.map(({ a, b, li }) => <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} class="link" style={`--l:${li}`} />)}
+        {layers.map((L, li) => L.map(([x, y]) => <circle cx={f(x)} cy={f(y)} r="4.6" class="node" style={`--l:${li}`} />))}
+        <text x="6" y="80" class="lbl dim-t">input</text>
+        <text x="136" y="80" class="lbl dim-t">output</text>
+        <text x="182" y="14" class="lbl dim-t">SHAP</text>
+        {[[46, 'acc-f'], [31, 'amb-f'], [19, 'vio-f'], [10, 'mut-f']].map(([w, c], k) => (
+          <rect x="182" y={22 + k * 13} width={w} height="8" rx="2" class={`bar ${c}`} style={`--k:${k}`} />
+        ))}
+      </g>
+    )}
+
+    {kind === 'software' && (
+      <g>
+        <rect x="4" y="4" width="232" height="76" rx="6" class="term" />
+        <circle cx="13" cy="12" r="2.2" class="dot-r" /><circle cx="20" cy="12" r="2.2" class="dot-a" /><circle cx="27" cy="12" r="2.2" class="dot-g" />
+        <text x="96" y="14" class="lbl dim-t">python</text>
+        <clipPath id={`clip-${uid}`}><rect x="12" y="20" height="14" width="216" class="typer" /></clipPath>
+        <text x="12" y="30" class="lbl code" clip-path={`url(#clip-${uid})`}>{cmd}</text>
+        <rect x="12" y="22" width="1.6" height="10" class="caret" />
+        <text x="12" y="44" class="lbl dim-t pop" style="--i:12">Out:</text>
+        <polyline points={spark} pathLength="1" class="draw curve" style="--i:13" />
+      </g>
+    )}
+
+
+    {kind === 'hands' && (
+      <g>
+        <path d="M200,33 V16 H40 V33" class="pipe hot" />
+        <path d="M40,51 V68 H200 V51" class="pipe cold" />
+        <path d="M200,33 V16 H40 V33" class="flow hot" />
+        <path d="M40,51 V68 H200 V51" class="flow cold" />
+        <rect x="95" y="11" width="50" height="10" rx="2" class="blk" />
+        <path d="M99,16 l4,-3 l4,6 l4,-6 l4,6 l4,-6 l4,6 l4,-6 l4,6 l4,-6 l3,3" class="coil hot-s" />
+        <rect x="95" y="63" width="50" height="10" rx="2" class="blk" />
+        <path d="M99,68 l4,-3 l4,6 l4,-6 l4,6 l4,-6 l4,6 l4,-6 l4,6 l4,-6 l3,3" class="coil cold-s" />
+        <circle cx="200" cy="42" r="9" class="blk" /><path d="M195,46 L205,38 M199,37 h6 v6" class="coil" />
+        <path d="M34,36 L46,48 L34,48 L46,36 Z" class="blk" />
+        <text x="100" y="8" class="lbl dim-t">condenser</text>
+        <text x="99" y="82" class="lbl dim-t">evaporator</text>
+        <text x="212" y="44" class="lbl dim-t">comp.</text>
+        <text x="4" y="44" class="lbl dim-t">valve</text>
+        <g class="waves">
+          <path d="M152,12 q2,-3 0,-6 q-2,-3 0,-6" class="wave" style="--k:0" />
+          <path d="M160,12 q2,-3 0,-6 q-2,-3 0,-6" class="wave" style="--k:1" />
+        </g>
+      </g>
+    )}
+
+    {kind === 'research' && (
+      <g>
+        <path d="M14,52 H198" pathLength="1" class="draw gitline" style="--i:0" />
+        <path d="M56,52 C70,52 70,26 86,26 H120 C136,26 136,52 150,52" pathLength="1" class="draw gitline vio-s" style="--i:3" />
+        {[[24, 52, 1], [56, 52, 2], [92, 26, 5], [118, 26, 6], [150, 52, 8], [188, 52, 9]].map(([x, y, i]) => (
+          <circle cx={x} cy={y} r="4.4" class={`commit pop ${y === 26 ? 'vio-f' : 'acc-f'}`} style={`--i:${i}`} />
+        ))}
+        <text x="14" y="66" class="lbl dim-t">main</text>
+        <text x="88" y="18" class="lbl dim-t">analysis</text>
+        <text x="140" y="66" class="lbl dim-t">merge</text>
+        <g class="pop" style="--i:11">
+          <rect x="203" y="43" width="31" height="18" rx="9" class="tag" />
+          <text x="210" y="55" class="lbl acc">DOI</text>
+        </g>
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  .sk { --dur: 9s; position: relative; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg) 55%, transparent); }
+  .sk :global(*) { animation-play-state: paused; }
+  .sk[data-run] :global(*) { animation-play-state: running; }
+  .gridl { stroke: var(--grid); stroke-width: 1; }
+  .arrow { fill: var(--muted); }
+  .lbl { font-family: var(--font-mono); font-size: 7.5px; fill: var(--muted); }
+  .lbl.acc { fill: var(--accent-ink); font-weight: 600; }
+  .lbl.dim-t { fill: var(--faint); font-size: 6.5px; letter-spacing: 0.06em; }
+  .lbl.code { fill: var(--text); font-size: 7.6px; }
+
+  /* shared: draw a stroke, hold, fade, repeat */
+  .draw { fill: none; stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw var(--dur) cubic-bezier(0.3, 0.6, 0.3, 1) infinite; animation-delay: calc(var(--i, 0) * 0.07s); }
+  @keyframes draw { 0% { stroke-dashoffset: 1; opacity: 1; } 28% { stroke-dashoffset: 0; } 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .pop { animation: pop var(--dur) ease-out infinite; animation-delay: calc(var(--i, 0) * 0.07s); transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { 0%, 22% { opacity: 0; transform: scale(0.6); } 30% { opacity: 1; transform: scale(1.08); } 34%, 86% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+
+  /* CAD */
+  .edge { stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; }
+  .dim { stroke: var(--muted); stroke-width: 0.7; }
+  .frame { fill: none; stroke: var(--line-strong); stroke-width: 0.8; }
+  .cad-part { animation: turn var(--dur) ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes turn { 0%, 40% { transform: none; } 60% { transform: scaleX(0.82) skewY(-3deg); } 80%, 100% { transform: none; } }
+
+  /* Control */
+  .wire { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+  .pulse { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.07 0.93; animation: run 2.6s linear infinite; }
+  @keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .blk { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1; }
+  .hot-b { stroke: var(--accent); }
+  .axis { stroke: var(--line-strong); stroke-width: 0.8; }
+  .setpt { stroke: var(--s2); stroke-width: 0.9; stroke-dasharray: 3 2; }
+  .curve { stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+  /* ML */
+  .link { stroke: var(--line-strong); stroke-width: 0.6; animation: link-fire 3s ease-in-out infinite; animation-delay: calc(var(--l) * 0.45s + 0.2s); }
+  @keyframes link-fire { 0%, 100% { stroke: var(--line-strong); stroke-width: 0.6; } 12% { stroke: var(--accent); stroke-width: 1.1; } 30% { stroke: var(--line-strong); stroke-width: 0.6; } }
+  .node { fill: var(--surface-2); stroke: var(--accent); stroke-width: 1; animation: node-fire 3s ease-in-out infinite; animation-delay: calc(var(--l) * 0.45s); transform-box: fill-box; transform-origin: center; }
+  @keyframes node-fire { 0%, 100% { fill: var(--surface-2); transform: none; } 10% { fill: var(--accent); transform: scale(1.25); } 26% { fill: var(--surface-2); transform: none; } }
+  .bar { transform-box: fill-box; transform-origin: left center; animation: grow 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; animation-delay: calc(1.5s + var(--k) * 0.08s); }
+  @keyframes grow { 0%, 100% { transform: none; } 8% { transform: scaleX(0.15); } 30%, 80% { transform: none; } }
+  .acc-f { fill: var(--accent); } .amb-f { fill: var(--s2); } .vio-f { fill: var(--s3); } .mut-f { fill: var(--s5); }
+
+  /* Software */
+  .term { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+  .dot-r { fill: var(--s4); } .dot-a { fill: var(--s2); } .dot-g { fill: #34d399; }
+  .typer { width: 216px; animation: type var(--dur) steps(34, end) infinite; }
+  @keyframes type { 0% { width: 0; } 22%, 100% { width: 216px; } }
+  .caret { fill: var(--accent); animation: caret var(--dur) linear infinite; }
+  @keyframes caret { 0% { transform: translateX(0); opacity: 1; } 22% { transform: translateX(176px); opacity: 1; } 23%, 100% { transform: translateX(176px); opacity: 0; } }
+
+  /* Hands-on: refrigeration cycle */
+  .pipe { fill: none; stroke-width: 2.2; stroke-linejoin: round; opacity: 0.3; }
+  .pipe.hot { stroke: var(--s2); } .pipe.cold { stroke: var(--accent); }
+  .flow { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0.1 9; animation: flow 1.8s linear infinite; }
+  .flow.hot { stroke: var(--s2); } .flow.cold { stroke: var(--accent); }
+  @keyframes flow { to { stroke-dashoffset: -9.1; } }
+  .coil { fill: none; stroke: var(--muted); stroke-width: 1; stroke-linejoin: round; }
+  .hot-s { stroke: var(--s2); } .cold-s { stroke: var(--accent); }
+  .wave { fill: none; stroke: var(--s2); stroke-width: 0.9; opacity: 0; animation: rise 2.4s ease-out infinite; animation-delay: calc(var(--k) * 0.8s); }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+  /* Research: git graph */
+  .gitline { stroke: var(--accent); stroke-width: 1.8; }
+  .vio-s { stroke: var(--s3); }
+  .commit { stroke: var(--bg); stroke-width: 1.4; }
+  .tag { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk :global(*) { animation: none !important; }
+    .wave { opacity: 0.6; } .caret { display: none; }
+  }
+</style>

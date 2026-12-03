@@ -1,0 +1,284 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { projects, stats, site, toolkit, skillGroups } from '../data/content';
+import { getGitHubStats } from '../lib/github';
+import { url } from '../lib/url';
+
+const gh = await getGitHubStats();
+const areas = [...new Set(projects.flatMap((p) => p.areas))].sort();
+const tools = [...new Set(projects.flatMap((p) => p.tools))].sort((a, b) => a.localeCompare(b));
+const statuses = [...new Set(projects.map((p) => p.status))];
+const allYears = projects.flatMap((p) => p.period);
+const years = Array.from({ length: Math.max(...allYears) - Math.min(...allYears) + 1 }, (_, i) => Math.min(...allYears) + i);
+const lite = projects.map((p) => ({ slug: p.slug, short: p.short, title: p.title, areas: p.areas, tools: p.tools, status: p.status, statusDetail: p.statusDetail, period: p.period }));
+// skill stack: for each project and skill group, the toolkit skills it used
+const groupShort: Record<string, string> = {
+  'Software & data': 'Software',
+  'Machine learning & AI': 'ML & AI',
+  'Control & simulation': 'Control',
+  'CAD & design': 'CAD',
+  'Hands-on engineering': 'Hands-on',
+  'Research tooling': 'Research',
+};
+const stackGroups = skillGroups.map((g) => g.name).filter((g) => projects.some((p) => toolkit.some((t) => t.group === g && (t.used as string[]).includes(p.slug))));
+const stack = {
+  groups: stackGroups.map((g) => groupShort[g] ?? g),
+  names: projects.map((p) => stackGroups.map((g) => toolkit.filter((t) => t.group === g && (t.used as string[]).includes(p.slug)).map((t) => t.name))),
+};
+const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base title="Dashboard" description="Interactive overview of Victor Chukwu’s research projects: areas, tools, timeline, status and GitHub activity.">
+  <section class="relative pt-28 pb-20 sm:pt-32">
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem]" aria-hidden="true"></div>
+    <div class="container-x">
+      <a href={url('')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={15} /> Home</a>
+      <div class="mt-6 max-w-2xl" data-reveal>
+        <p class="eyebrow">Portfolio overview</p>
+        <h1 class="mt-3 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight tracking-[-0.03em]">Research dashboard</h1>
+        <p class="mt-3 text-muted">Filter the project charts and list by area, tool or status. The timeline highlights matching projects. Each project links to its own results dashboard.</p>
+      </div>
+
+      <!-- KPIs -->
+      <dl class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {stats.map((s, i) => (
+          <div class="card spotlight kpi3d tilt p-5" data-tilt="8" data-reveal style={`--d:${i * 60}ms`}>
+            <dt class="text-xs text-muted">{s.label}</dt>
+            <dd class="mt-1 font-mono text-3xl font-semibold"><span data-count={s.value}>{s.value.toLocaleString('en-US')}</span></dd>
+          </div>
+        ))}
+      </dl>
+
+      <!-- Filters -->
+      <div class="card mt-8 flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center" role="group" aria-label="Filters">
+        <span class="flex items-center gap-2 text-sm text-muted"><Icon name="filter" size={16} /> Filter</span>
+        <label class="flex items-center gap-2 text-sm"><span class="sr-only">Area</span>
+          <select id="f-area" class="input w-full sm:w-auto"><option value="">All areas</option>{areas.map((a) => <option>{a}</option>)}</select>
+        </label>
+        <label class="flex items-center gap-2 text-sm"><span class="sr-only">Tool</span>
+          <select id="f-tool" class="input w-full sm:w-auto"><option value="">All tools</option>{tools.map((t) => <option>{t}</option>)}</select>
+        </label>
+        <label class="flex items-center gap-2 text-sm"><span class="sr-only">Status</span>
+          <select id="f-status" class="input w-full sm:w-auto"><option value="">All statuses</option>{statuses.map((s) => <option>{s}</option>)}</select>
+        </label>
+        <button type="button" id="f-reset" class="btn btn-sm sm:ml-auto">Reset</button>
+        <p id="f-count" class="font-mono text-xs text-faint sm:w-full" aria-live="polite">{projects.length} of {projects.length} projects</p>
+      </div>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-2">
+        <figure class="card panel3d spotlight tilt p-5 sm:p-6" data-tilt="1.5">
+          <figcaption><h2 class="text-base font-semibold">Projects by area</h2></figcaption>
+          <div class="relative mt-4 h-72"><canvas id="c-area" role="img" aria-label="Bar chart: number of projects in each area."></canvas></div>
+        </figure>
+        <figure class="card panel3d spotlight tilt p-5 sm:p-6" data-tilt="1.5">
+          <figcaption><h2 class="text-base font-semibold">Tools & skills used across projects</h2></figcaption>
+          <div class="relative mt-4 h-72"><canvas id="c-tools" role="img" aria-label="Bar chart: number of projects using each tool."></canvas></div>
+        </figure>
+      </div>
+
+      <!-- 3D skill stack -->
+      <figure class="card panel3d spotlight tilt mt-5 p-5 sm:p-6" data-tilt="1.5">
+        <figcaption>
+          <h2 class="text-base font-semibold">Skill stack by project (3D)</h2>
+          <p class="mt-1 max-w-3xl text-sm text-muted">How many toolkit skills each project used from each skill group. Follows the filters above. Hover a bar to see the skills; click it to open the project.</p>
+        </figcaption>
+        <div class="relative mt-4 h-[18rem] sm:h-[26rem]">
+          <canvas id="c-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart: number of toolkit skills each project used, by skill group. The same skills are listed on each project page and in the Skills section."></canvas>
+        </div>
+        <p class="click-hint mt-2">▸ Drag to turn · hover for the skills · click a bar to open the project · double-click to reset</p>
+        <details class="data-table mt-4">
+          <summary>View data table</summary>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full min-w-[40rem] text-left text-xs">
+              <caption class="sr-only">Toolkit skills each project used, by skill group</caption>
+              <thead><tr><th scope="col">Project</th>{stack.groups.map((g) => <th scope="col">{g}</th>)}</tr></thead>
+              <tbody>
+                {projects.map((p, r) => (
+                  <tr><th scope="row"><a href={url(`projects/${p.slug}`)} class="hover:text-accent-ink">{p.short}</a></th>{stack.names[r].map((n) => <td class="whitespace-normal align-top">{n.length ? n.join(', ') : '—'}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+
+      <!-- Timeline -->
+      <figure class="card panel3d spotlight tilt mt-5 p-5 sm:p-6" data-tilt="1.5">
+        <figcaption class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-semibold">Research timeline, {years[0]}–{years[years.length - 1]}</h2>
+          <span class="flex flex-wrap gap-3 font-mono text-[0.7rem] text-muted">
+            <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-[var(--s1)]"></i>Complete</span>
+            <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-[var(--s2)]"></i>Under review</span>
+            <span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-[var(--s3)]"></i>Preprint</span>
+          </span>
+        </figcaption>
+        <div class="mt-6 overflow-x-auto">
+          <div class="min-w-[36rem]">
+            <div class="grid grid-cols-[12rem_1fr] text-xs text-faint">
+              <span></span>
+              <div class="grid border-b border-line pb-2 font-mono" style={`grid-template-columns:repeat(${years.length},minmax(0,1fr))`}>{years.map((y) => <span>{y}</span>)}</div>
+            </div>
+            <ol id="timeline-rows">
+              {projects.map((p) => {
+                const start = (p.period[0] - years[0]) / years.length;
+                const width = (p.period[1] - p.period[0] + 1) / years.length;
+                const color = p.status === 'Complete' ? 'var(--s1)' : p.status === 'Under review' ? 'var(--s2)' : 'var(--s3)';
+                return (
+                  <li class="tl-row grid grid-cols-[12rem_1fr] items-center gap-0 border-b border-line/60 py-3 transition-opacity" data-slug={p.slug}>
+                    <a href={url(`projects/${p.slug}`)} class="pr-4 text-sm hover:text-accent-ink">{p.short}</a>
+                    <div class="relative h-7 rounded-md bg-surface-2">
+                      <div class="tl-bar absolute inset-y-0 flex items-center rounded-md px-2 font-mono text-[0.68rem] text-[var(--on-accent)]" style={`left:${start * 100}%;width:${width * 100}%;background:${color}`} title={p.statusDetail}>
+                        <span class="truncate">{p.status}</span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-faint">Bars show the year(s) of each project; hover for its full status.</p>
+      </figure>
+
+      <!-- Filtered project list -->
+      <div class="mt-5 grid gap-4 sm:grid-cols-2" id="dash-list">
+        {projects.map((p) => (
+          <a href={url(`projects/${p.slug}`)} class="dash-item card spotlight lift block p-5" data-slug={p.slug}>
+            <div class="flex items-center justify-between gap-3"><span class="chip">{p.status}</span><Icon name="arrow" size={16} class="text-muted" /></div>
+            <h2 class="mt-3 font-semibold leading-snug">{p.title}</h2>
+            <p class="mt-2 text-sm text-accent-ink">{p.keyResult}</p>
+          </a>
+        ))}
+      </div>
+      <p id="dash-empty" class="mt-5 hidden rounded-xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">No projects match these filters.</p>
+
+      <!-- GitHub -->
+      <section class="mt-14" aria-labelledby="gh-title">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Research repositories</p>
+            <h2 id="gh-title" class="mt-2 text-2xl font-semibold">@{site.githubUser}</h2>
+          </div>
+          <p class="font-mono text-xs text-faint">GitHub snapshot from {fmtDate(gh.fetchedAt)}</p>
+        </div>
+        {gh.ok ? (
+          <div class="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr_1fr]">
+            <dl class="grid grid-cols-3 gap-3 lg:grid-cols-1">
+              <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">Public repos</dt><dd class="font-mono text-2xl font-semibold">{gh.publicRepos}</dd></div>
+              <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">Stars</dt><dd class="font-mono text-2xl font-semibold">{gh.totalStars}</dd></div>
+              <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">Followers</dt><dd class="font-mono text-2xl font-semibold">{gh.followers}</dd></div>
+            </dl>
+            <figure class="card panel3d spotlight tilt p-5" data-tilt="1.5">
+              <figcaption><h3 class="font-semibold">Languages (repos)</h3></figcaption>
+              {gh.languages.length ? <div class="relative mt-4 h-56"><canvas id="c-lang" role="img" aria-label="Bar chart of primary languages across repositories."></canvas></div> : <p class="mt-4 text-sm text-muted">No language data yet.</p>}
+            </figure>
+            <div class="card p-5 lg:order-first">
+              <h3 class="font-semibold">Repositories, most recently updated</h3>
+              <ul class="mt-3 divide-y divide-line">
+                {gh.recent.map((r) => (
+                  <li class="py-3">
+                    <a href={r.html_url} target="_blank" rel="noopener" class="flex items-center justify-between gap-3 hover:text-accent-ink">
+                      <span class="truncate font-mono text-sm">{r.name}</span>
+                      <span class="shrink-0 font-mono text-xs text-faint">{fmtDate(r.pushed_at)}</span>
+                    </a>
+                    {r.description && <p class="mt-1 line-clamp-2 text-xs text-muted">{r.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : (
+          <div class="card mt-6 p-6 text-sm text-muted">
+            GitHub stats couldn’t be fetched when this site was built. See the repositories directly on
+            <a class="text-accent-ink underline" href={site.github} target="_blank" rel="noopener">github.com/{site.githubUser}</a>.
+          </div>
+        )}
+      </section>
+    </div>
+  </section>
+
+  <script type="application/json" id="dash-data" set:html={JSON.stringify({ projects: lite, areas, tools, languages: gh.languages, stack })} />
+</Base>
+
+<script>
+  import { makeChart, series, alpha, readData } from '../scripts/charts';
+  import { initCountUp } from '../scripts/countup';
+  import { mountBars3D } from '../scripts/bars3d';
+  initCountUp();
+
+  type P = { slug: string; short: string; areas: string[]; tools: string[]; status: string };
+  const d = readData<{ projects: P[]; areas: string[]; tools: string[]; languages: { name: string; count: number }[]; stack: { groups: string[]; names: string[][][] } }>('dash-data');
+  const sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+  const fArea = sel('f-area'), fTool = sel('f-tool'), fStatus = sel('f-status');
+  const filtered = () =>
+    d.projects.filter((p) => (!fArea.value || p.areas.includes(fArea.value)) && (!fTool.value || p.tools.includes(fTool.value)) && (!fStatus.value || p.status === fStatus.value));
+
+  const countBy = (list: P[], key: 'areas' | 'tools', universe: string[]) => universe.map((u) => list.filter((p) => p[key].includes(u)).length);
+
+  const areaCfg = () => {
+    const [s1] = series();
+    const list = filtered();
+    return {
+      type: 'bar' as const,
+      data: { labels: d.areas, datasets: [{ label: 'Projects', data: countBy(list, 'areas', d.areas), backgroundColor: d.areas.map((a) => (fArea.value && a !== fArea.value ? alpha(s1, 0.25) : alpha(s1, 0.8))), borderRadius: 6 }] },
+      options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: d.projects.length, ticks: { stepSize: 1 } }, x: { ticks: { autoSkip: false, maxRotation: 40, minRotation: 0 } } }, plugins: { legend: { display: false } } },
+    };
+  };
+  const toolCfg = () => {
+    const [, s2] = series();
+    const list = filtered();
+    const counts = countBy(list, 'tools', d.tools);
+    const order = d.tools.map((t, i) => ({ t, c: counts[i] })).sort((a, b) => b.c - a.c || a.t.localeCompare(b.t));
+    return {
+      type: 'bar' as const,
+      data: { labels: order.map((o) => o.t), datasets: [{ label: 'Projects', data: order.map((o) => o.c), backgroundColor: order.map((o) => (fTool.value && o.t !== fTool.value ? alpha(s2, 0.25) : alpha(s2, 0.8))), borderRadius: 4 }] },
+      options: { indexAxis: 'y' as const, maintainAspectRatio: false, scales: { x: { beginAtZero: true, max: d.projects.length, ticks: { stepSize: 1 } }, y: { ticks: { autoSkip: false, font: { size: 10 } } } }, plugins: { legend: { display: false } } },
+    };
+  };
+  const areaChart = makeChart(document.getElementById('c-area') as HTMLCanvasElement, areaCfg as any);
+  const toolChart = makeChart(document.getElementById('c-tools') as HTMLCanvasElement, toolCfg as any);
+
+  const langCanvas = document.getElementById('c-lang') as HTMLCanvasElement | null;
+  if (langCanvas) {
+    makeChart(langCanvas, () => {
+      const col = series();
+      return {
+        type: 'bar',
+        data: { labels: d.languages.map((l) => l.name), datasets: [{ label: 'Repos', data: d.languages.map((l) => l.count), backgroundColor: d.languages.map((_, i) => alpha(col[i % col.length], 0.8)), borderRadius: 4 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false } } },
+      } as any;
+    });
+  }
+
+  // 3D skill stack (projects filtered out by the selects lose their bars)
+  const stackValues = () => {
+    const keep = new Set(filtered().map((p) => p.slug));
+    return d.projects.map((p, r) => d.stack.groups.map((_, c) => (keep.has(p.slug) ? d.stack.names[r][c].length || null : null)));
+  };
+  const sky = mountBars3D(document.getElementById('c-3d') as HTMLCanvasElement, {
+    rows: d.projects.map((p) => p.short),
+    cols: d.stack.groups,
+    values: stackValues(),
+    min: 0,
+    max: Math.max(...d.stack.names.flat().map((n) => n.length)),
+    format: (v) => `${v} skill${v === 1 ? '' : 's'}`,
+    describe: (r, c) => d.stack.names[r][c].join(', '),
+    color: (_r, c) => series()[c % 5],
+    onPick: (r) => { location.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/projects/${d.projects[r].slug}`; },
+  });
+
+  const apply = () => {
+    const list = filtered();
+    const keep = new Set(list.map((p) => p.slug));
+    document.querySelectorAll<HTMLElement>('.dash-item').forEach((el) => (el.hidden = !keep.has(el.dataset.slug!)));
+    document.querySelectorAll<HTMLElement>('.tl-row').forEach((el) => (el.style.opacity = keep.has(el.dataset.slug!) ? '1' : '0.25'));
+    document.getElementById('dash-empty')!.classList.toggle('hidden', list.length > 0);
+    document.getElementById('f-count')!.textContent = `${list.length} of ${d.projects.length} projects`;
+    areaChart.update(areaCfg as any);
+    toolChart.update(toolCfg as any);
+    sky?.update({ values: stackValues() });
+    sky?.replay();
+  };
+  [fArea, fTool, fStatus].forEach((s) => s.addEventListener('change', apply));
+  document.getElementById('f-reset')!.addEventListener('click', () => { fArea.value = fTool.value = fStatus.value = ''; apply(); });
+</script>

@@ -1,0 +1,342 @@
+---
+/**
+ * Fault Lab: a toy, fully synthetic freezer simulation that runs in the browser.
+ * It is an illustration of the *idea* behind the freezer project's detectors
+ * (chamber minus setpoint, compressor duty share, twin-probe gap; alert when a
+ * score beats what was seen during normal running). No project data is used.
+ */
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+
+const faults = [
+  { key: 'door', label: 'Leave the door open', short: 'Door open', hint: 'warm air floods in for a while' },
+  { key: 'comp', label: 'Wear the compressor', short: 'Worn compressor', hint: 'cooling capacity drops' },
+  { key: 'drift', label: 'Drift a probe', short: 'Probe drift', hint: 'one sensor slowly reads high' },
+];
+const detectors = [
+  { key: 'c0', name: 'Chamber − setpoint', hint: 'mean offset, last 60 min' },
+  { key: 'duty', name: 'Compressor duty', hint: 'share of time running, last 120 min' },
+  { key: 'twin', name: 'Twin-probe gap', hint: 'mean |A − B|, last 60 min' },
+];
+---
+<section id="fault-lab" class="relative py-20 sm:py-28">
+  <div class="container-x">
+    <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+      <div class="max-w-2xl">
+        <p class="eyebrow">Fault lab · try it</p>
+        <h2 class="section-title mt-3">Break a freezer. Watch the detectors catch it.</h2>
+        <p class="mt-4 text-muted">A toy simulation of an ultra-low-temperature freezer running in your browser. It learns what “normal” looks like, then you inject a fault and see which signal raises the alarm first — the same idea, in miniature, as my freezer research.</p>
+      </div>
+      <p class="max-w-xs rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[0.7rem] leading-relaxed text-faint">
+        Synthetic signal for illustration only — not project data. Real results are on the <a href={url('projects/freezer-fault-detection')} class="text-accent-ink underline underline-offset-2">freezer case study</a>.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-[1.7fr_1fr]">
+      <div class="card overflow-hidden p-4 sm:p-5" data-reveal>
+        <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
+          <span class="flex items-center gap-2"><span id="fl-state-led" class="led" data-state="warn"></span><span id="fl-state">Learning normal behaviour…</span></span>
+          <span>t = <span id="fl-t" class="text-ink">0</span> min <span class="text-faint">(simulated)</span></span>
+        </div>
+        <div class="relative mt-3 h-64 sm:h-72">
+          <canvas id="fl-canvas" class="absolute inset-0 h-full w-full" role="img" aria-label="Live synthetic chart of freezer chamber temperature from two probes, with compressor running periods shaded and fault periods highlighted."></canvas>
+          <div id="fl-learn" class="pointer-events-none absolute right-2 top-1.5 h-1 w-1/4 overflow-hidden rounded-full bg-surface-2"><i class="block h-full origin-left bg-accent" style="transform:scaleX(0)"></i></div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[0.7rem] text-muted">
+          <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 bg-[var(--s1)]"></i> probe A</span>
+          <span class="flex items-center gap-1.5"><i class="h-0.5 w-4 bg-[var(--s3)]"></i> probe B</span>
+          <span class="flex items-center gap-1.5"><i class="h-2 w-4 rounded-sm bg-[var(--s2)] opacity-40"></i> compressor on</span>
+          <span class="flex items-center gap-1.5"><i class="h-2 w-4 rounded-sm bg-[var(--s4)] opacity-30"></i> fault active</span>
+          <span class="flex items-center gap-1.5"><i class="text-[var(--s4)]">▲</i> alarm</span>
+        </div>
+
+        <div class="mt-5 grid gap-2 sm:grid-cols-3" role="group" aria-label="Inject a fault">
+          {faults.map((f) => (
+            <button type="button" class="fl-fault btn justify-start text-left disabled:cursor-not-allowed disabled:opacity-50" data-fault={f.key} disabled>
+              <span class="flex flex-col items-start">
+                <span class="text-sm">{f.label}</span>
+                <span class="text-[0.7rem] font-normal text-faint">{f.hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" id="fl-reset" class="btn btn-sm"><Icon name="refresh" size={14} /> Repair everything</button>
+          <button type="button" id="fl-pause" class="btn btn-sm" aria-pressed="false">Pause</button>
+          <div class="seg" role="group" aria-label="Simulation speed">
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="3" aria-pressed="false">3×</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card flex flex-col p-5" data-reveal style="--d:120ms">
+        <p class="font-mono text-xs uppercase tracking-wider text-faint">Detectors</p>
+        <ul class="mt-3 space-y-4">
+          {detectors.map((d) => (
+            <li data-det={d.key}>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2 text-sm font-medium"><span class="led" data-led></span>{d.name}</span>
+                <span class="font-mono text-[0.7rem] text-faint" data-ratio>—</span>
+              </div>
+              <div class="relative mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
+                <i class="absolute inset-y-0 left-0 block rounded-full bg-accent transition-[width,background] duration-200" style="width:0%" data-bar></i>
+                <i class="absolute inset-y-0 left-[60%] w-px bg-[var(--s4)]" title="alarm threshold"></i>
+              </div>
+              <p class="mt-1 font-mono text-[0.65rem] text-faint">{d.hint}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-2 font-mono text-[0.65rem] leading-relaxed text-faint">Red tick = alarm threshold: the highest score seen while learning, plus 15%.</p>
+
+        <div class="mt-5 border-t border-line pt-4">
+          <p class="font-mono text-xs uppercase tracking-wider text-faint">Faults caught</p>
+          <ul class="mt-2 flex flex-wrap gap-1.5" id="fl-badges">
+            {faults.map((f) => <li class="chip" data-badge={f.key}><span aria-hidden="true">○</span> {f.short}</li>)}
+          </ul>
+        </div>
+        <div class="mt-5 min-h-[7.5rem] border-t border-line pt-4">
+          <p class="font-mono text-xs uppercase tracking-wider text-faint">Event log</p>
+          <ol id="fl-log" class="mt-2 space-y-1 font-mono text-[0.72rem] text-muted" aria-live="polite"></ol>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-badge].got { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+</style>
+
+<script>
+  import { css, alpha } from '../scripts/charts-lite';
+
+  // ---------- toy physics (°C, minutes) ----------
+  const SET = -80, BAND = 0.9, AMB = 22;
+  const K_LEAK = 0.06 / (AMB - SET);   // heat gain per °C of difference
+  const COOL = 0.17;                    // cooling rate when compressor on
+  const DT = 0.5;                       // simulated minutes per step
+  const LEARN = 300;                    // minutes of normal running to learn thresholds
+  const N = 720;                        // samples on screen (= 360 min)
+
+  type Sample = { t: number; a: number; b: number; on: boolean; fault: string | null; alarm: string | null };
+  let T = SET, on = false, t = 0, drift = 0;
+  let doorLeft: number, compWorn: boolean, driftOn: boolean;
+  let buf: Sample[];
+  let thr: Record<string, number> = {};
+  let learnMax: Record<string, number>;
+  let alarmed: Record<string, boolean>;
+  let faultStart: Record<string, number>;
+  const caught = new Set<string>();
+
+  // seeded noise so every visit looks the same
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+
+  const reset = (full: boolean) => {
+    if (full) { T = SET + 0.3; on = false; t = 0; buf = []; thr = {}; learnMax = { c0: 0, duty: 0, twin: 0 }; seed = 11; }
+    drift = 0; doorLeft = 0; compWorn = false; driftOn = false;
+    alarmed = { c0: false, duty: false, twin: false };
+    faultStart = {};
+  };
+  reset(true);
+
+  const activeFault = () => (doorLeft > 0 ? 'door' : compWorn ? 'comp' : driftOn ? 'drift' : null);
+
+  const step = () => {
+    const leak = K_LEAK * (AMB - T) * (doorLeft > 0 ? 4.5 : 1);
+    const cool = on ? COOL * (compWorn ? 0.42 : 1) : 0;
+    T += (leak - cool) * DT + rnd() * 0.05;
+    if (doorLeft > 0) doorLeft -= DT;
+    if (driftOn) drift += 0.012 * DT;
+    const a = T + rnd() * 0.12;
+    const b = T + drift + rnd() * 0.12;
+    // thermostat on probe B (the drifting one fools the controller)
+    const ctrl = b;
+    if (ctrl > SET + BAND) on = true;
+    if (ctrl < SET - BAND) on = false;
+    t += DT;
+    buf.push({ t, a, b, on, fault: activeFault(), alarm: null });
+    if (buf.length > N) buf.shift();
+  };
+
+  // ---------- detector scores ----------
+  const win = (mins: number) => buf.slice(-Math.round(mins / DT));
+  const scores = () => {
+    const w60 = win(60), w120 = win(120);
+    const c0 = Math.abs(w60.reduce((s, x) => s + (x.a - SET), 0) / w60.length);
+    const duty = w120.filter((x) => x.on).length / w120.length;
+    const twin = w60.reduce((s, x) => s + Math.abs(x.a - x.b), 0) / w60.length;
+    return { c0, duty, twin } as Record<string, number>;
+  };
+
+  // ---------- UI ----------
+  const $ = (id: string) => document.getElementById(id)!;
+  const canvas = $('fl-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const log = $('fl-log');
+  const faultBtns = [...document.querySelectorAll<HTMLButtonElement>('.fl-fault')];
+  const names: Record<string, string> = { door: 'Door open', comp: 'Compressor worn', drift: 'Probe drift', c0: 'Chamber − setpoint', duty: 'Compressor duty', twin: 'Twin-probe gap' };
+  const say = (msg: string, tone = '') => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="text-faint">${Math.round(t).toString().padStart(4, ' ')}′</span> <span class="${tone}">${msg}</span>`;
+    log.prepend(li);
+    while (log.children.length > 5) log.lastChild!.remove();
+  };
+
+  let running = true, speed = 1, visible = false, learned = false;
+
+  const updatePanel = (s: Record<string, number>) => {
+    for (const k of Object.keys(s)) {
+      const li = document.querySelector(`[data-det="${k}"]`)!;
+      const bar = li.querySelector<HTMLElement>('[data-bar]')!;
+      const led = li.querySelector<HTMLElement>('[data-led]')!;
+      if (!learned) { led.dataset.state = 'warn'; bar.style.width = '0%'; continue; }
+      const r = s[k] / thr[k];
+      bar.style.width = `${Math.min(100, r * 60)}%`; // threshold drawn at 60 %
+      bar.style.background = r > 1 ? css('--s4') : '';
+      li.querySelector('[data-ratio]')!.textContent = `${(r * 100).toFixed(0)}% of limit`;
+      const nowAlarm = r > 1;
+      led.dataset.state = nowAlarm ? 'alarm' : 'ok';
+      if (nowAlarm && !alarmed[k]) {
+        alarmed[k] = true;
+        buf[buf.length - 1].alarm = k;
+        const f = activeFault() ?? Object.keys(faultStart).pop() ?? null;
+        if (f && faultStart[f] !== undefined) {
+          const lag = Math.round(t - faultStart[f]);
+          say(`ALARM ${names[k]} · ${lag} min after “${names[f]}”`, 'text-[var(--s4)]');
+          if (!caught.has(f)) {
+            caught.add(f);
+            const b = document.querySelector(`[data-badge="${f}"]`)!;
+            b.classList.add('got');
+            b.querySelector('span')!.textContent = '●';
+          }
+        } else say(`ALARM ${names[k]} (no fault injected: false alarm)`, 'text-[var(--s2)]');
+      }
+      if (!nowAlarm && alarmed[k]) { alarmed[k] = false; say(`${names[k]} back to normal`); }
+    }
+  };
+
+  const draw = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const lo = -86, hi = -69;
+    const padL = 38, padB = 14, ch = h - padB;
+    const X = (i: number) => padL + (i / (N - 1)) * (w - padL - 4);
+    const Y = (v: number) => Math.max(2, Math.min(ch - 2, ch - ((v - lo) / (hi - lo)) * ch));
+    // grid + labels
+    ctx.font = '10px "Geist Mono Variable", monospace';
+    ctx.fillStyle = css('--faint');
+    ctx.strokeStyle = css('--grid');
+    ctx.lineWidth = 1;
+    for (let v = lo; v <= -70; v += 4) {
+      ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke();
+      ctx.fillText(`${v}°`, 2, Y(v) + 3);
+    }
+    // setpoint band
+    ctx.fillStyle = alpha(css('--s1'), 0.06);
+    ctx.fillRect(padL, Y(SET + BAND), w - padL, Y(SET - BAND) - Y(SET + BAND));
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = alpha(css('--s1'), 0.5);
+    ctx.beginPath(); ctx.moveTo(padL, Y(SET)); ctx.lineTo(w, Y(SET)); ctx.stroke(); ctx.setLineDash([]);
+    // fault + compressor strips
+    const s2 = css('--s2'), s4 = css('--s4');
+    buf.forEach((s, i) => {
+      if (s.fault) { ctx.fillStyle = alpha(s4, 0.12); ctx.fillRect(X(i), 0, (w - padL) / N + 1, ch); }
+      if (s.on) { ctx.fillStyle = alpha(s2, 0.45); ctx.fillRect(X(i), ch + 4, (w - padL) / N + 1, 6); }
+    });
+    // learning period marker
+    if (!learned) {
+      ctx.fillStyle = css('--faint');
+      ctx.fillText('learning normal behaviour…', padL + 8, 14);
+    }
+    // probe lines
+    const line = (key: 'a' | 'b', col: string, width: number) => {
+      ctx.beginPath();
+      buf.forEach((s, i) => (i ? ctx.lineTo(X(i), Y(s[key])) : ctx.moveTo(X(i), Y(s[key]))));
+      ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.stroke();
+    };
+    line('b', alpha(css('--s3'), 0.9), 1.4);
+    line('a', css('--s1'), 2);
+    // alarms
+    ctx.fillStyle = s4;
+    buf.forEach((s, i) => {
+      if (!s.alarm) return;
+      const x = X(i);
+      ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - 6, 15); ctx.lineTo(x + 6, 15); ctx.closePath(); ctx.fill();
+      ctx.fillText(names[s.alarm], Math.min(x + 8, w - 110), 13);
+    });
+    $('fl-t').textContent = String(Math.round(t));
+  };
+
+  const tick = () => {
+    for (let k = 0; k < speed * 2; k++) step();
+    const s = scores();
+    if (!learned) {
+      if (t > 150) for (const k in s) learnMax[k] = Math.max(learnMax[k], s[k]);
+      ($('fl-learn').firstElementChild as HTMLElement).style.transform = `scaleX(${Math.min(1, t / LEARN)})`;
+      if (t >= LEARN) {
+        learned = true;
+        for (const k in s) thr[k] = Math.max(learnMax[k] * 1.15, 1e-3);
+        faultBtns.forEach((b) => (b.disabled = false));
+        $('fl-learn').classList.add('hidden');
+        $('fl-state').textContent = 'Monitoring · inject a fault';
+        $('fl-state-led').dataset.state = 'ok';
+        say('Thresholds learned. Your turn.');
+      }
+    }
+    updatePanel(s);
+    draw();
+  };
+
+  let raf = 0, last = 0;
+  const loop = (now: number) => {
+    raf = requestAnimationFrame(loop);
+    if (now - last < 1000 / 30) return; // ~30 fps is plenty
+    last = now;
+    tick();
+  };
+  const play = () => { if (!raf && running && visible) raf = requestAnimationFrame(loop); };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+
+  // warm-start: if motion is reduced, pre-run the learning phase so a static chart shows
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    running = false;
+    while (t < LEARN + 10) tick();
+    $('fl-pause').textContent = 'Run';
+    $('fl-pause').setAttribute('aria-pressed', 'true');
+  }
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : halt(); }, { rootMargin: '100px' }).observe(canvas);
+  document.addEventListener('visibilitychange', () => (document.hidden ? halt() : play()));
+  window.addEventListener('themechange', () => draw());
+
+  faultBtns.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.fault!;
+    faultStart[f] = t;
+    if (f === 'door') doorLeft = 45;
+    if (f === 'comp') compWorn = true;
+    if (f === 'drift') driftOn = true;
+    say(`Injected: ${names[f]}`, 'text-ink');
+    $('fl-state').textContent = `Fault active: ${names[f]}`;
+    $('fl-state-led').dataset.state = 'alarm';
+    if (!running) { running = true; $('fl-pause').textContent = 'Pause'; $('fl-pause').setAttribute('aria-pressed', 'false'); play(); }
+  }));
+  $('fl-reset').addEventListener('click', () => {
+    reset(false);
+    say('Repaired. Back to normal.');
+    if (learned) { $('fl-state').textContent = 'Monitoring · inject a fault'; $('fl-state-led').dataset.state = 'ok'; }
+  });
+  $('fl-pause').addEventListener('click', () => {
+    running = !running;
+    $('fl-pause').textContent = running ? 'Pause' : 'Run';
+    $('fl-pause').setAttribute('aria-pressed', String(!running));
+    running ? play() : halt();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b, _, all) => b.addEventListener('click', () => {
+    speed = Number(b.dataset.speed);
+    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>

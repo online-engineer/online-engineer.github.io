@@ -1,0 +1,87 @@
+---
+import { experience, toolkit } from '../data/content';
+
+/** skills that content.ts links to this role (toolkit[].used) */
+const skillsFor = (key?: string) => (key ? toolkit.filter((t) => (t.used as string[]).includes(key)).map((t) => t.name) : []);
+type Entry = { key?: string; role: string; org: string; period: string; points: string[] };
+---
+<section id="experience" class="py-20 sm:py-28">
+  <div class="container-x">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">06 · Experience</p>
+      <h2 class="section-title mt-3">Hands on real equipment.</h2>
+    </div>
+
+    <div id="timeline" class="relative mt-12 pl-8 sm:pl-10">
+      <!-- track + line that draws itself as you scroll -->
+      <div class="absolute bottom-2 left-[7px] top-2 w-px bg-line sm:left-[11px]" aria-hidden="true"></div>
+      <div id="timeline-line" class="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-gradient-to-b from-accent to-accent/30 sm:left-[11px]" style="transform: scaleY(var(--p, 1))" aria-hidden="true"></div>
+
+      <ol class="space-y-10">
+        {experience.map((e, i) => {
+          const skills = skillsFor((e as Entry).key);
+          return (
+            <li class="relative" data-reveal style={`--d:${i * 60}ms`}>
+              <span class="absolute -left-8 top-1.5 grid h-4 w-4 place-items-center rounded-full border border-accent bg-bg sm:-left-10 sm:h-6 sm:w-6" aria-hidden="true">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent sm:h-2 sm:w-2"></span>
+              </span>
+              <p class="font-mono text-xs text-accent-ink">{e.period}</p>
+              <h3 class="mt-1 text-lg font-semibold">{e.role}</h3>
+              <p class="text-sm text-muted">{e.org}</p>
+              {e.points.length > 0 && (
+                <ul class="mt-3 space-y-1.5 text-sm text-muted">
+                  {e.points.map((pt) => <li class="flex gap-2"><span class="text-accent-ink">▹</span>{pt}</li>)}
+                </ul>
+              )}
+              {skills.length > 0 && (
+                <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Skills used">
+                  {skills.map((s) => <li class="chip chip-accent whitespace-normal">{s}</li>)}
+                </ul>
+              )}
+              {e.children.length > 0 && (
+                <ol class="mt-4 grid gap-3 sm:grid-cols-2">
+                  {e.children.map((c) => {
+                    const cs = skillsFor((c as Entry).key);
+                    return (
+                      <li class="card spotlight lift p-5">
+                        <p class="font-mono text-xs text-accent-ink">{c.period}</p>
+                        <h4 class="mt-1 font-semibold">{c.role}</h4>
+                        <p class="text-sm text-muted">{c.org}</p>
+                        <ul class="mt-2 space-y-1 text-sm text-muted">
+                          {c.points.map((pt) => <li class="flex gap-2"><span class="text-accent-ink">▹</span>{pt}</li>)}
+                        </ul>
+                        {cs.length > 0 && (
+                          <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Skills used">
+                            {cs.map((s) => <li class="chip chip-accent whitespace-normal">{s}</li>)}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tl = document.getElementById('timeline');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (tl && !reduce) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = tl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+    };
+    update();
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+  }
+</script>

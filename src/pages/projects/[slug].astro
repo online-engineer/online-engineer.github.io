@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import FreezerDashboard from '../../components/dashboards/FreezerDashboard.astro';
+import StableDashboard from '../../components/dashboards/StableDashboard.astro';
+import AnnMpcDashboard from '../../components/dashboards/AnnMpcDashboard.astro';
+import EuDashboard from '../../components/dashboards/EuDashboard.astro';
+import { projects, publications, type Project } from '../../data/content';
+import { getGitHubStats } from '../../lib/github';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, index: i } }));
+}
+const { project: p, index } = Astro.props as { project: Project; index: number };
+const next = projects[(index + 1) % projects.length];
+const prev = projects[(index - 1 + projects.length) % projects.length];
+const gh = await getGitHubStats();
+const repo = p.repo ? gh.repos[p.repo] : undefined;
+const dashboards: Record<string, any> = {
+  'freezer-fault-detection': FreezerDashboard,
+  'stable-explanations': StableDashboard,
+  'ann-mpc-cold-storage': AnnMpcDashboard,
+  'eu-energy-pathways': EuDashboard,
+};
+const Dashboard = dashboards[p.dashboard];
+const sections = [
+  { id: 'problem', title: 'Problem', body: p.problem },
+  { id: 'data', title: 'Data', body: p.data },
+  { id: 'method', title: 'Method', body: p.method },
+];
+---
+<Base title={p.title} description={p.oneLiner}>
+  <article class="relative pt-28 sm:pt-32">
+    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem]" aria-hidden="true"></div>
+    <div class="container-x">
+      <a href={url('/#projects')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={15} /> All projects</a>
+
+      <header class="mt-8 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div data-reveal>
+          <div class="flex flex-wrap gap-2">
+            <span class:list={['chip', p.status === 'Complete' && 'chip-accent']}>{p.status}</span>
+            {p.areas.map((a) => <span class="chip">{a}</span>)}
+          </div>
+          <h1 class="mt-5 text-[clamp(1.9rem,4.5vw,3.1rem)] font-bold leading-[1.08] tracking-[-0.03em]">{p.title}</h1>
+          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{p.oneLiner}</p>
+        </div>
+        <dl class="card grid gap-4 p-5 text-sm" data-reveal style="--d:120ms">
+          {publications.find((x) => x.project === p.slug) && (
+            <div><dt class="font-mono text-xs text-faint">Authors</dt><dd class="mt-1">{publications.find((x) => x.project === p.slug)!.authors}</dd></div>
+          )}
+          <div><dt class="font-mono text-xs text-faint">Status</dt><dd class="mt-1">{p.statusDetail}</dd></div>
+          <div><dt class="font-mono text-xs text-faint">Tools</dt><dd class="mt-2 flex flex-wrap gap-1.5">{p.tools.map((t) => <span class="chip">{t}</span>)}</dd></div>
+          <div>
+            <dt class="font-mono text-xs text-faint">Links</dt>
+            <dd class="mt-2 flex flex-wrap gap-2">
+              {p.links.length === 0 && <span class="text-muted">Not public yet</span>}
+              {p.links.map((l) => l.href
+                ? <a href={l.href} target="_blank" rel="noopener" class="chip hover:border-accent hover:text-ink">{l.label} <Icon name="external" size={12} /></a>
+                : <span class="chip">{l.label}</span>)}
+            </dd>
+          </div>
+          {repo && (
+            <div>
+              <dt class="font-mono text-xs text-faint">Repository (fetched at build)</dt>
+              <dd class="mt-1 flex flex-wrap gap-4 font-mono text-xs text-muted">
+                <a href={repo.html_url} target="_blank" rel="noopener" class="hover:text-ink">{repo.name}</a>
+                <span class="inline-flex items-center gap-1"><Icon name="star" size={12} />{repo.stargazers_count}</span>
+                {repo.language && <span>{repo.language}</span>}
+                <span>updated {new Date(repo.pushed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </header>
+
+      <div class="mt-12 rounded-2xl border border-accent/40 bg-accent-soft p-6 sm:p-8" data-reveal>
+        <p class="eyebrow">Key result</p>
+        <ul class="mt-3 space-y-2">
+          {p.results.map((r) => <li class="flex gap-3 text-ink"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-accent-ink" />{r}</li>)}
+        </ul>
+      </div>
+
+      <div class="mt-16 grid gap-10 lg:grid-cols-3">
+        {sections.map((s, i) => (
+          <section id={s.id} data-reveal style={`--d:${i * 80}ms`}>
+            <p class="font-mono text-xs text-accent-ink">0{i + 1}</p>
+            <h2 class="mt-2 text-xl font-semibold">{s.title}</h2>
+            <p class="mt-3 leading-relaxed text-muted">{s.body}</p>
+          </section>
+        ))}
+      </div>
+
+      <section id="dashboard" class="mt-20">
+        <div class="mb-6" data-reveal>
+          <p class="eyebrow">Results dashboard</p>
+          <h2 class="section-title mt-2">Explore the numbers</h2>
+          <p class="mt-2 text-sm text-muted">Built from the paper’s aggregate results only. Hover for exact values; use the toggles to switch views.</p>
+        </div>
+        <Dashboard />
+      </section>
+
+      <section id="figures" class="mt-20">
+        <div class="mb-6" data-reveal>
+          <p class="eyebrow">Figures</p>
+          <h2 class="section-title mt-2">From the paper</h2>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          {p.figures.map((f, i) => (
+            <figure class="card overflow-hidden" data-reveal style={`--d:${(i % 2) * 80}ms`}>
+              <button type="button" class="fig-open paper m-3 mb-0 block w-[calc(100%-1.5rem)] cursor-zoom-in p-2" data-caption={f.caption} aria-label={`Enlarge figure: ${f.caption}`}>
+                <Image src={f.src} alt={f.caption} widths={[480, 800, 1200]} sizes="(min-width: 640px) 34rem, 92vw" format="webp" class="h-auto w-full" />
+              </button>
+              <figcaption class="p-4 text-sm text-muted">Fig. {i + 1} · {f.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <nav class="mt-20 grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label="More projects">
+        <a href={url(`projects/${prev.slug}`)} class="card spotlight lift p-5">
+          <p class="flex items-center gap-1 font-mono text-xs text-faint"><Icon name="arrow-left" size={13} /> Previous</p>
+          <p class="mt-2 font-semibold">{prev.title}</p>
+        </a>
+        <a href={url(`projects/${next.slug}`)} class="card spotlight lift p-5 sm:text-right">
+          <p class="flex items-center gap-1 font-mono text-xs text-faint sm:justify-end">Next <Icon name="arrow" size={13} /></p>
+          <p class="mt-2 font-semibold">{next.title}</p>
+        </a>
+      </nav>
+    </div>
+  </article>
+
+  <dialog id="fig-dialog" class="m-auto w-[min(80rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-auto rounded-2xl border border-line-strong bg-elev p-0 text-ink" aria-label="Figure preview">
+    <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <p id="fig-dialog-cap" class="text-sm text-muted"></p>
+      <button type="button" id="fig-dialog-close" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-muted hover:text-ink" aria-label="Close figure"><Icon name="close" /></button>
+    </div>
+    <div class="paper m-3 p-3"><img id="fig-dialog-img" src="" alt="" class="h-auto w-full" /></div>
+  </dialog>
+</Base>
+
+<script>
+  const dlg = document.getElementById('fig-dialog') as HTMLDialogElement;
+  const img = document.getElementById('fig-dialog-img') as HTMLImageElement;
+  const cap = document.getElementById('fig-dialog-cap')!;
+  document.querySelectorAll<HTMLButtonElement>('.fig-open').forEach((b) =>
+    b.addEventListener('click', () => {
+      const src = b.querySelector('img')!;
+      // use the largest generated candidate
+      const best = src.srcset ? src.srcset.split(',').map((s) => s.trim().split(' ')[0]).pop()! : src.src;
+      img.src = best;
+      img.alt = src.alt;
+      cap.textContent = b.dataset.caption!;
+      dlg.showModal();
+    }),
+  );
+  document.getElementById('fig-dialog-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

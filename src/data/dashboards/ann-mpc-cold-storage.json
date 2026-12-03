@@ -1,0 +1,87 @@
+{
+  "project": "ann-mpc-cold-storage",
+  "title": "ANN-Based Model Predictive Control for Energy-Efficient Cold Storage",
+  "source": "A MATLAB/Simulink simulation of a walk-in cold room over 168 hours, not measured plant data. Values come from results/table7_integrated_performance.csv in the ANN-MPC code repository.",
+  "kpis": {
+    "simulated_hours": 168,
+    "scenarios": 4,
+    "refrigerant": "R-404A",
+    "setpoint_degC": -20
+  },
+  "scenarios": [
+    "Baseline",
+    "Healthy MPC",
+    "Degraded MPC",
+    "Maintenance-Aware MPC"
+  ],
+  "metrics": [
+    {
+      "metric": "Mean Temperature Error (°C)",
+      "Baseline": 1.405,
+      "Healthy MPC": 0.226,
+      "Degraded MPC": 0.317,
+      "Maintenance-Aware MPC": 0.397
+    },
+    {
+      "metric": "Average Compressor Power (kW)",
+      "Baseline": 5.226,
+      "Healthy MPC": 4.948,
+      "Degraded MPC": 4.988,
+      "Maintenance-Aware MPC": 5.039
+    },
+    {
+      "metric": "Average COP",
+      "Baseline": 1.18,
+      "Healthy MPC": 1.284,
+      "Degraded MPC": 1.262,
+      "Maintenance-Aware MPC": 1.25
+    },
+    {
+      "metric": "Warning Duration (hours)",
+      "Baseline": 111.0,
+      "Healthy MPC": 36.0,
+      "Degraded MPC": 51.0,
+      "Maintenance-Aware MPC": 60.0
+    },
+    {
+      "metric": "Critical Duration (hours)",
+      "Baseline": 27.0,
+      "Healthy MPC": 17.0,
+      "Degraded MPC": 23.0,
+      "Maintenance-Aware MPC": 21.0
+    },
+    {
+      "metric": "Protective Duration (hours)",
+      "Baseline": 0.0,
+      "Healthy MPC": 0.0,
+      "Degraded MPC": 0.0,
+      "Maintenance-Aware MPC": 18.0
+    },
+    {
+      "metric": "Temperature Improvement (%)",
+      "Baseline": "reference",
+      "Healthy MPC": 83.9,
+      "Degraded MPC": 77.4,
+      "Maintenance-Aware MPC": 71.8
+    },
+    {
+      "metric": "Power Change (%)",
+      "Baseline": "reference",
+      "Healthy MPC": -5.3,
+      "Degraded MPC": -4.6,
+      "Maintenance-Aware MPC": -3.6
+    },
+    {
+      "metric": "COP Improvement (%)",
+      "Baseline": "reference",
+      "Healthy MPC": 8.8,
+      "Degraded MPC": 6.9,
+      "Maintenance-Aware MPC": 6.0
+    }
+  ],
+  "links": {
+    "preprint": "https://doi.org/10.20944/preprints202612.0363.v1",
+    "github": "https://github.com/online-engineer/ann-mpc-cold-storage"
+  },
+  "status": "Preprint on Preprints.org; under review at Transactions on Energy Systems and Engineering Applications"
+}

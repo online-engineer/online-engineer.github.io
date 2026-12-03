@@ -1,0 +1,283 @@
+---
+import { Image } from 'astro:assets';
+import Panel from './Panel.astro';
+import SourceNote from './SourceNote.astro';
+import data from '../../data/dashboards/stable-explanations.json';
+import checksFig from '../../assets/projects/stable-explanations/p2_fig5_checks_vs_correctness.png';
+
+const k = data.kpis;
+const kpis = [
+  { label: 'Settings (features × split × model)', value: String(k.settings) },
+  { label: 'Models', value: String(k.models) },
+  { label: 'Explanation methods', value: String(k.explanation_methods) },
+  { label: 'Failures explained per setting', value: k.failures_explained_per_setting },
+];
+const models = [...new Set(data.settings.map((s) => s.model))];
+---
+<div class="space-y-5">
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {kpis.map((x) => <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
+  </dl>
+
+  <div class="card border-l-2 border-l-accent p-5 text-sm leading-relaxed sm:p-6">
+    <p class="font-mono text-xs text-accent-ink">Headline result</p>
+    <p class="mt-2 text-ink">{data.headline}</p>
+  </div>
+
+  <SourceNote source={data.source} links={[{ label: 'GitHub', href: data.links.github }, { label: 'Code & data DOI', href: data.links.doi }]} />
+
+  <Panel title="Model performance vs explanation correctness" subtitle="By feature set (R = raw readings, P = physical quantities) and data split. Correctness uses exact Shapley values.">
+    <div slot="controls" class="seg max-w-full" id="se-metric" role="group" aria-label="Metric">
+      <button type="button" data-value="correct" aria-pressed="true">Correct expl. %</button>
+      <button type="button" data-value="recall" aria-pressed="false">Recall %</button>
+      <button type="button" data-value="auc" aria-pressed="false">AUC</button>
+    </div>
+    <div slot="controls" class="seg" id="se-view" role="group" aria-label="Chart view">
+      <button type="button" data-value="2d" aria-pressed="true">2D</button>
+      <button type="button" data-value="3d" aria-pressed="false">3D</button>
+    </div>
+    <div id="se-3d-wrap" hidden>
+      <div class="relative h-[18rem] sm:h-[25rem]"><canvas id="se-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart of the selected metric for each feature set and split (rows) and model (columns). Switch to 2D for a standard bar chart."></canvas></div>
+      <p class="click-hint mt-2">▸ Drag to turn · hover for values · click a bar to open that setting below · double-click to reset</p>
+    </div>
+    <div id="se-2d-wrap" class="relative h-80"><canvas id="se-bars" role="img" aria-label="Grouped bar chart by setting and model."></canvas></div>
+    <details class="data-table mt-4">
+      <summary>View data table</summary>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full min-w-[34rem] text-left font-mono text-xs">
+          <caption class="sr-only">AUC, recall and share of correct explanations (exact Shapley) for all 12 settings</caption>
+          <thead><tr><th scope="col">Feature set</th><th scope="col">Split</th><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Recall %</th><th scope="col">Correct expl. %</th></tr></thead>
+          <tbody>
+            {data.settings.map((s) => (
+              <tr><th scope="row">{s.feature_set}</th><td>{s.split}</td><td>{s.model}</td><td>{s.auc.toFixed(3)}</td><td>{s.recall_pct}</td><td>{s.correct_explanations_pct_exact_shapley}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </Panel>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <Panel title="A good model ≠ correct explanations" subtitle="Each point is one of the 12 settings. Raise the AUC bar and see how much the explanation quality still varies. Click a point for details.">
+      <div class="relative h-72"><canvas id="se-scatter" role="img" aria-label="Scatter plot of AUC against percentage of correct explanations for 12 settings."></canvas></div>
+      <div class="mt-4 rounded-xl border border-line bg-surface-2/60 p-4">
+        <label for="se-auc" class="flex items-baseline justify-between gap-2 text-sm"><span class="font-medium">Minimum AUC for detecting failures</span><span class="font-mono text-accent-ink" id="se-auc-val">0.75</span></label>
+        <input id="se-auc" type="range" class="range mt-3" min="0.75" max="0.98" step="0.005" value="0.75" />
+        <p class="mt-2 text-xs text-faint">AUC measures how well a model ranks failures above normal cases (1 = perfect, 0.5 = chance).</p>
+        <p class="mt-3 text-sm text-muted" id="se-auc-out" aria-live="polite"></p>
+      </div>
+    </Panel>
+    <Panel title="Attribution on the true cause, by method" subtitle="Mean share of each explanation placed on the true failure rule’s readings.">
+      <select slot="controls" id="se-model" class="input shrink-0" aria-label="Model">
+        {models.map((m) => <option value={m}>{m}</option>)}
+      </select>
+      <div class="relative h-80"><canvas id="se-methods" role="img" aria-label="Grouped bar chart of mean attribution share for Exact Shapley, LIME and TreeSHAP."></canvas></div>
+      <p class="mt-3 text-xs text-faint">A missing bar means no value was reported for that setting.</p>
+    </Panel>
+  </div>
+
+  <Panel title="Settings explorer" subtitle="All 12 settings. Cell colour = share of correct explanations (exact Shapley). Pick one to see every number for it.">
+    <div class="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+      <div class="overflow-x-auto">
+        <table class="w-full border-separate border-spacing-1.5 text-center text-xs" id="se-matrix">
+          <thead>
+            <tr><th></th>{models.map((m) => <th class="pb-1 font-mono font-normal text-muted">{m.replace('Logistic regression', 'Logistic')}</th>)}</tr>
+          </thead>
+          <tbody>
+            {[...new Set(data.settings.map((s) => `${s.feature_set}|${s.split}`))].map((g) => {
+              const [fs, sp] = g.split('|');
+              return (
+                <tr>
+                  <th class="pr-2 text-left font-mono font-normal text-muted"><span class="block text-ink">{fs.split(' ')[0]} · {sp}</span><span class="text-[0.65rem] text-faint">{fs.split(' ').slice(1).join(' ')}</span></th>
+                  {models.map((m) => {
+                    const s = data.settings.find((x) => x.feature_set === fs && x.split === sp && x.model === m)!;
+                    const v = s.correct_explanations_pct_exact_shapley;
+                    return (
+                      <td class="p-0">
+                        <button type="button" class="se-cell w-full rounded-lg px-2 py-3 font-mono text-sm font-semibold" style={`background:rgb(46 230 214 / ${(0.06 + (v / 60) * 0.42).toFixed(2)})`} data-idx={data.settings.indexOf(s)} aria-label={`${fs}, ${sp} split, ${m}: ${v}% correct explanations`}>
+                          {v}%
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div id="se-detail" class="rounded-xl border border-line bg-surface-2/60 p-5" aria-live="polite"></div>
+    </div>
+  </Panel>
+
+  <Panel title="Stability vs correctness" subtitle="None of the three checks (stability, model agreement, method agreement) was consistently associated with correctness under the planned measure. Figure from the paper.">
+    <div class="paper p-2">
+      <Image src={checksFig} alt="Figure: stability, model agreement and method agreement checks plotted against explanation correctness." widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 66rem, 94vw" format="webp" class="h-auto w-full" />
+    </div>
+  </Panel>
+</div>
+
+<style>
+  :global(.se-cell) { transition: transform 0.15s, outline-color 0.15s; outline: 2px solid transparent; color: var(--text); }
+  :global(.se-cell:hover) { transform: scale(1.05); }
+  :global(.se-cell.is-sel) { outline-color: var(--accent); }
+</style>
+
+<script type="application/json" id="se-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { makeChart, segmented, series, alpha, css, readData } from '../../scripts/charts';
+  import { mountBars3D } from '../../scripts/bars3d';
+  type D = typeof import('../../data/dashboards/stable-explanations.json');
+  const d = readData<D>('se-data');
+  const S = d.settings;
+  const models = [...new Set(S.map((s) => s.model))];
+  const groups = [...new Set(S.map((s) => `${s.feature_set.split(' ')[0]} · ${s.split}`))];
+  const find = (g: string, m: string) => S.find((s) => `${s.feature_set.split(' ')[0]} · ${s.split}` === g && s.model === m)!;
+
+  type Metric = 'correct' | 'recall' | 'auc';
+  let metric: Metric = 'correct';
+  const pick = (s: (typeof S)[number]) => (metric === 'correct' ? s.correct_explanations_pct_exact_shapley : metric === 'recall' ? s.recall_pct : s.auc);
+  const barsCfg = () => {
+    const col = series();
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: groups,
+        datasets: models.map((m, i) => ({ label: m, data: groups.map((g) => pick(find(g, m))), backgroundColor: alpha(col[i], 0.8), borderRadius: 6 })),
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: {
+          y: metric === 'auc' ? { min: 0.7, max: 1, title: { display: true, text: 'AUC — axis starts at 0.7' } } : { min: 0, max: 100, title: { display: true, text: metric === 'correct' ? 'Correct explanations (%)' : 'Recall (%)' } },
+        },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${metric === 'auc' ? c.parsed.y.toFixed(3) : c.parsed.y.toFixed(1) + '%'}` } } },
+      },
+    };
+  };
+  const bars = makeChart(document.getElementById('se-bars') as HTMLCanvasElement, barsCfg as any);
+  // 3D view of the same numbers (rows = feature set · split, columns = model)
+  const vals3d = () => groups.map((g) => models.map((m) => pick(find(g, m))));
+  const max3d = () => (metric === 'auc' ? 1 : metric === 'recall' ? 100 : 60);
+  const sky = mountBars3D(document.getElementById('se-3d') as HTMLCanvasElement, {
+    rows: groups,
+    cols: models.map((m) => m.replace('Logistic regression', 'Logistic')),
+    values: vals3d(),
+    min: 0,
+    max: max3d(),
+    format: (v) => (metric === 'auc' ? `AUC ${v.toFixed(3)}` : `${v}%`),
+    color: (_r, c) => series()[c],
+    onPick: (r, c) => {
+      select(S.indexOf(find(groups[r], models[c])));
+      document.getElementById('se-detail')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    },
+  });
+  segmented(document.getElementById('se-metric'), (v) => {
+    metric = v as Metric;
+    bars.update(barsCfg as any);
+    sky?.update({ values: vals3d(), max: max3d() });
+    sky?.replay();
+  });
+  segmented(document.getElementById('se-view'), (v) => {
+    document.getElementById('se-3d-wrap')!.hidden = v !== '3d';
+    document.getElementById('se-2d-wrap')!.hidden = v !== '2d';
+    if (v === '3d') sky?.replay();
+  });
+
+  // scatter + AUC threshold slider + selected setting
+  let aucMin = 0.75;
+  let sel = S.findIndex((s) => s.model === 'XGBoost');
+  const scatterCfg = () => {
+    const col = series();
+    return {
+      type: 'scatter',
+      data: {
+        datasets: models.map((m, i) => {
+          const pts = S.map((s, idx) => ({ s, idx })).filter(({ s }) => s.model === m);
+          return {
+            label: m,
+            data: pts.map(({ s, idx }) => ({ x: s.auc, y: s.correct_explanations_pct_exact_shapley, setting: `${s.feature_set} · ${s.split}`, idx })),
+            backgroundColor: pts.map(({ s }) => alpha(col[i], s.auc >= aucMin ? 0.85 : 0.12)),
+            borderColor: pts.map(({ s, idx }) => (idx === sel ? css('--text') : alpha(col[i], s.auc >= aucMin ? 1 : 0.25))),
+            borderWidth: pts.map(({ idx }) => (idx === sel ? 3 : 1)),
+            pointRadius: pts.map(({ idx }) => (idx === sel ? 10 : 7)),
+            pointHoverRadius: 11,
+          };
+        }),
+      },
+      options: {
+        maintainAspectRatio: false,
+        onClick: (_e: any, els: any[], chart: any) => { if (els.length) select(chart.data.datasets[els[0].datasetIndex].data[els[0].index].idx); },
+        onHover: (e: any, els: any[]) => { (e.native?.target as HTMLElement).style.cursor = els.length ? 'pointer' : 'default'; },
+        scales: {
+          x: { min: 0.75, max: 1, title: { display: true, text: 'AUC' } },
+          y: { min: 0, max: 70, title: { display: true, text: 'Correct explanations (%)' } },
+        },
+        plugins: {
+          legend: { labels: { generateLabels: () => models.map((m, i) => ({ text: m, fillStyle: series()[i], strokeStyle: series()[i], fontColor: css('--muted'), pointStyle: 'circle', datasetIndex: i, hidden: false })) } },
+          tooltip: { callbacks: { label: (c: any) => [` ${c.dataset.label}`, ` ${c.raw.setting}`, ` AUC ${c.parsed.x.toFixed(3)} · correct ${c.parsed.y.toFixed(1)}%`] } } },
+      },
+    } as any;
+  };
+  const scatter = makeChart(document.getElementById('se-scatter') as HTMLCanvasElement, scatterCfg);
+  const aucIn = document.getElementById('se-auc') as HTMLInputElement;
+  const renderAuc = () => {
+    aucMin = Number(aucIn.value);
+    aucIn.style.setProperty('--fill', `${((aucMin - 0.75) / (0.98 - 0.75)) * 100}%`);
+    document.getElementById('se-auc-val')!.textContent = aucMin.toFixed(3);
+    const keep = S.filter((s) => s.auc >= aucMin).map((s) => s.correct_explanations_pct_exact_shapley);
+    document.getElementById('se-auc-out')!.innerHTML = keep.length
+      ? `<b class="text-ink">${keep.length}</b> of 12 settings pass. Their explanations are correct for <b class="text-ink">${Math.min(...keep)}%</b> to <b class="text-ink">${Math.max(...keep)}%</b> of failures.`
+      : 'No setting reaches this AUC.';
+    scatter.update(scatterCfg);
+  };
+  aucIn.addEventListener('input', renderAuc);
+  renderAuc();
+
+  // settings explorer
+  const cells = [...document.querySelectorAll<HTMLButtonElement>('.se-cell')];
+  const detail = document.getElementById('se-detail')!;
+  const bar = (label: string, v: number | null, color: string) => `
+    <div class="flex items-center gap-3 text-xs"><span class="w-24 shrink-0 text-muted">${label}</span>
+      <span class="relative h-2 flex-1 overflow-hidden rounded-full bg-surface"><i class="absolute inset-y-0 left-0 rounded-full" style="width:${v == null ? 0 : v * 100}%;background:${color}"></i></span>
+      <span class="w-12 text-right font-mono">${v == null ? 'n/a' : v.toFixed(3)}</span></div>`;
+  function select(i: number) {
+    sel = i;
+    const s = S[i];
+    const col = series();
+    cells.forEach((c) => c.classList.toggle('is-sel', Number(c.dataset.idx) === i));
+    detail.innerHTML = `
+      <p class="font-mono text-[0.7rem] uppercase tracking-wider text-accent-ink">${s.feature_set} · ${s.split} split</p>
+      <p class="mt-1 text-lg font-semibold">${s.model}</p>
+      <dl class="mt-4 grid grid-cols-3 gap-3">
+        <div><dt class="text-xs text-muted">AUC</dt><dd class="font-mono text-xl font-semibold">${s.auc.toFixed(3)}</dd></div>
+        <div><dt class="text-xs text-muted">Recall</dt><dd class="font-mono text-xl font-semibold">${s.recall_pct}%</dd></div>
+        <div><dt class="text-xs text-muted">Correct expl.</dt><dd class="font-mono text-xl font-semibold text-accent-ink">${s.correct_explanations_pct_exact_shapley}%</dd></div>
+      </dl>
+      <p class="mt-5 text-xs text-muted">Mean attribution share on the true cause</p>
+      <div class="mt-2 space-y-2">${(['Exact Shapley', 'LIME', 'TreeSHAP'] as const).map((m, k) => bar(m, s.mean_attribution_share[m], col[k])).join('')}</div>`;
+    scatter.update(scatterCfg);
+  }
+  cells.forEach((c) => c.addEventListener('click', () => select(Number(c.dataset.idx))));
+  select(sel);
+
+  let model = models[0];
+  const methods = ['Exact Shapley', 'LIME', 'TreeSHAP'] as const;
+  const methCfg = () => {
+    const col = series();
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: groups,
+        datasets: methods.map((me, i) => ({ label: me, data: groups.map((g) => find(g, model).mean_attribution_share[me]), backgroundColor: alpha(col[i], 0.8), borderRadius: 6 })),
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 1, title: { display: true, text: 'Mean attribution share' } } },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${c.parsed.y == null ? 'n/a' : c.parsed.y.toFixed(3)}` } } },
+      },
+    };
+  };
+  const meth = makeChart(document.getElementById('se-methods') as HTMLCanvasElement, methCfg as any);
+  document.getElementById('se-model')!.addEventListener('change', (e) => { model = (e.target as HTMLSelectElement).value; meth.update(methCfg as any); });
+</script>

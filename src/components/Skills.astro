@@ -1,0 +1,157 @@
+---
+/**
+ * Technical toolkit: skills grouped into "racks" of keycaps. Selecting a key
+ * shows where that skill was actually used (projects / roles), from content.ts.
+ */
+import Icon from './Icon.astro';
+import SkillAnim, { type AnimKind } from './SkillAnim.astro';
+import { toolkit, skillGroups, experienceKeys, projects } from '../data/content';
+import { url } from '../lib/url';
+
+const P = Object.fromEntries(projects.map((p) => [p.slug, p]));
+const evidence = (k: string) =>
+  k in experienceKeys
+    ? { kind: 'Role', label: experienceKeys[k as keyof typeof experienceKeys].label, href: url(experienceKeys[k as keyof typeof experienceKeys].href) }
+    : { kind: 'Project', label: P[k].title, href: url(`projects/${k}`) };
+const payload = toolkit.map((t, i) => ({ i, name: t.name, group: t.group, used: t.used.map(evidence) }));
+const linked = toolkit.filter((t) => t.used.length).length;
+const first = toolkit.findIndex((t) => t.name === 'Python');
+const kindOf: Record<string, AnimKind> = {
+  'Software & data': 'software',
+  'Machine learning & AI': 'ml',
+  'Control & simulation': 'control',
+  'CAD & design': 'cad',
+  'Hands-on engineering': 'hands',
+  'Research tooling': 'research',
+};
+---
+<section id="skills" class="py-20 sm:py-28">
+  <div class="container-x">
+    <div class="flex flex-wrap items-end justify-between gap-6" data-reveal>
+      <div class="max-w-2xl">
+        <p class="eyebrow">02 · Technical toolkit</p>
+        <h2 class="section-title mt-3">From Python to the plant room.</h2>
+        <p class="mt-4 text-muted">Software, CAD, control and hands-on maintenance. Press any key to see where I actually used it.</p>
+      </div>
+      <dl class="flex gap-6 font-mono">
+        <div><dt class="text-[0.7rem] uppercase tracking-wider text-faint">Skills</dt><dd class="text-2xl font-semibold"><span data-count={toolkit.length}>{toolkit.length}</span></dd></div>
+        <div><dt class="text-[0.7rem] uppercase tracking-wider text-faint">Linked to work</dt><dd class="text-2xl font-semibold text-accent-ink"><span data-count={linked}>{linked}</span></dd></div>
+        <div><dt class="text-[0.7rem] uppercase tracking-wider text-faint">Areas</dt><dd class="text-2xl font-semibold">{skillGroups.length}</dd></div>
+      </dl>
+    </div>
+
+    <div class="seg mt-8 max-w-full" id="tk-filter" role="group" aria-label="Filter skills by area" data-reveal>
+      <button type="button" data-value="all" aria-pressed="true">All</button>
+      {skillGroups.map((g) => <button type="button" data-value={g.name} aria-pressed="false">{g.name}</button>)}
+    </div>
+
+    <div class="mt-6 grid gap-5 lg:grid-cols-[1.65fr_1fr]">
+      <div class="grid gap-4 sm:grid-cols-2" id="tk-racks">
+        {skillGroups.map((g, gi) => (
+          <article class="rack card spotlight hud p-5" data-group={g.name} data-reveal style={`--d:${gi * 60}ms`}>
+            {kindOf[g.name] && <SkillAnim kind={kindOf[g.name]} uid={`r${gi}`} class="mb-4 h-24" />}
+            <header class="flex items-start gap-3">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink"><Icon name={g.icon} size={20} /></span>
+              <div>
+                <h3 class="font-semibold leading-snug">{g.name}</h3>
+                <p class="mt-0.5 text-xs text-muted">{g.blurb}</p>
+              </div>
+            </header>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {toolkit.map((t, i) => t.group === g.name && (
+                <li>
+                  <button type="button" class="key" data-i={i} aria-pressed={i === first ? 'true' : 'false'} aria-controls="tk-inspector">
+                    <span class="led" data-state={t.used.length ? 'ok' : undefined} aria-hidden="true"></span>
+                    {t.name}
+                    {t.used.length > 1 && <span class="key-n" aria-label={`used in ${t.used.length} places`}>×{t.used.length}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <aside id="tk-inspector" class="card relative self-start p-6 lg:sticky lg:top-24" aria-live="polite" data-reveal style="--d:120ms">
+        <div class="flex items-center justify-between">
+          <p class="font-mono text-xs uppercase tracking-wider text-faint">Inspector</p>
+          <span class="font-mono text-[0.7rem] text-faint" id="tk-group"></span>
+        </div>
+        <div class="mt-4" id="tk-anim">
+          {skillGroups.map((g, gi) => kindOf[g.name] && (
+            <div data-group={g.name} hidden><SkillAnim kind={kindOf[g.name]} uid={`i${gi}`} class="aspect-[240/84] w-full" /></div>
+          ))}
+        </div>
+        <h3 id="tk-name" class="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight"></h3>
+        <p class="mt-5 font-mono text-[0.7rem] uppercase tracking-wider text-accent-ink">Where I used it</p>
+        <ul id="tk-used" class="mt-3 space-y-2"></ul>
+        <p class="mt-6 flex items-center gap-2 border-t border-line pt-4 text-xs text-faint"><span class="led" data-state="ok"></span> lit = linked to a project or role on this site</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="tk-data" set:html={JSON.stringify(payload)} />
+
+<style>
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.2;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.55rem;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    box-shadow: 0 2px 0 var(--line-strong);
+    color: var(--muted);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, color 0.2s, border-color 0.2s, background 0.2s;
+    position: relative;
+    z-index: 2;
+  }
+  .key:hover { color: var(--text); border-color: var(--accent); transform: translateY(-1px); }
+  .key:active { transform: translateY(2px); box-shadow: 0 0 0 var(--line-strong); }
+  .key[aria-pressed='true'] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent), 0 0 18px -4px var(--accent-glow); }
+  .key-n { font-size: 0.65rem; color: var(--faint); }
+  .rack[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+</style>
+
+<script>
+  import { flipFilter } from '../scripts/flip';
+  import { segmented } from '../scripts/charts-lite';
+  type Item = { i: number; name: string; group: string; used: { kind: string; label: string; href: string }[] };
+  const data: Item[] = JSON.parse(document.getElementById('tk-data')!.textContent!);
+  const keys = [...document.querySelectorAll<HTMLButtonElement>('#tk-racks .key')];
+  const $ = (id: string) => document.getElementById(id)!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const show = (i: number) => {
+    const s = data[i];
+    keys.forEach((k) => k.setAttribute('aria-pressed', String(Number(k.dataset.i) === i)));
+    $('tk-name').textContent = s.name;
+    $('tk-group').textContent = s.group;
+    document.querySelectorAll<HTMLElement>('#tk-anim > [data-group]').forEach((el) => (el.hidden = el.dataset.group !== s.group));
+    $('tk-used').innerHTML = s.used.length
+      ? s.used.map((u) => `<li><a href="${u.href}" class="group flex items-start gap-3 rounded-lg border border-line bg-surface-2/60 p-3 text-sm hover:border-accent">
+          <span class="chip ${u.kind === 'Project' ? 'chip-accent' : ''} shrink-0">${u.kind}</span>
+          <span class="leading-snug group-hover:text-ink">${esc(u.label)}</span></a></li>`).join('')
+      : '<li class="text-sm text-muted">Part of my training and listed on my CV. No public project for it on this site yet.</li>';
+  };
+  keys.forEach((k) => k.addEventListener('click', () => show(Number(k.dataset.i))));
+  show(data.findIndex((d) => d.name === 'Python'));
+
+  // play animations only while on screen
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute('data-run', e.isIntersecting)), { rootMargin: '40px' });
+  document.querySelectorAll('#skills .sk').forEach((el) => io.observe(el));
+
+  segmented($('tk-filter'), (v) => {
+    flipFilter($('tk-racks'), '.rack', (el) => v === 'all' || el.dataset.group === v);
+    const firstVisible = keys.find((k) => !(k.closest('.rack') as HTMLElement).hidden);
+    if (firstVisible && v !== 'all') show(Number(firstVisible.dataset.i));
+  });
+</script>

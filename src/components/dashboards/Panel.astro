@@ -1,0 +1,13 @@
+---
+// A titled chart panel. Put controls in slot="controls" (shown under the title).
+interface Props { title: string; subtitle?: string; class?: string }
+const { title, subtitle, class: cls = '' } = Astro.props;
+---
+<figure class:list={['card panel3d spotlight tilt p-5 sm:p-6', cls]} data-tilt="1.5">
+  <figcaption>
+    <h3 class="font-semibold">{title}</h3>
+    {subtitle && <p class="mt-1 max-w-3xl text-sm text-muted">{subtitle}</p>}
+  </figcaption>
+  {Astro.slots.has('controls') && <div class="mt-4 flex flex-wrap gap-2"><slot name="controls" /></div>}
+  <div class="mt-5"><slot /></div>
+</figure>

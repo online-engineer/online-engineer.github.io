@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { certificates, honours, site } from '../data/content';
+import { url } from '../lib/url';
+---
+<section id="certificates" class="py-20 sm:py-28">
+  <div class="container-x">
+    <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end" data-reveal>
+      <div class="max-w-2xl">
+        <p class="eyebrow">07 · Certificates & awards</p>
+        <h2 class="section-title mt-3">Recognition along the way.</h2>
+        <p class="mt-3 text-sm text-muted">Web copies: signatures blurred and watermarked “portfolio copy”.</p>
+      </div>
+      <a href={url(site.zip)} download class="btn shrink-0"><Icon name="zip" size={16} /> Download all (CV + certificates)</a>
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {certificates.map((c, i) => (
+        <article class="card spotlight lift tilt flex flex-col overflow-hidden" data-tilt="4" data-reveal style={`--d:${i * 70}ms`}>
+          <button
+            type="button"
+            class="cert-view group relative m-3 mb-0 block overflow-hidden rounded-xl border border-line bg-surface-2"
+            data-src={url(`docs/certificates/${c.file}.jpg`)}
+            data-title={c.title}
+            data-pdf={url(`docs/certificates/${c.file}.pdf`)}
+            aria-label={`View ${c.title}`}
+          >
+            <Image src={c.thumb} alt="" widths={[360, 560]} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw" format="webp" class="aspect-[4/3] w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
+            <span class="absolute inset-0 grid place-items-center bg-bg/60 opacity-0 backdrop-blur-[2px] transition group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span class="chip chip-accent"><Icon name="eye" size={13} /> Preview</span>
+            </span>
+          </button>
+          <div class="flex flex-1 flex-col p-5">
+            <p class="font-mono text-xs text-accent-ink">{c.date}</p>
+            <h3 class="mt-1 font-semibold leading-snug">{c.title}</h3>
+            <p class="mt-1 text-sm text-muted">{c.detail}</p>
+            <p class="mt-1 text-sm text-faint">{c.issuer}</p>
+            <div class="mt-auto flex gap-2 pt-5">
+              <button type="button" class="cert-view btn btn-sm flex-1" data-src={url(`docs/certificates/${c.file}.jpg`)} data-title={c.title} data-pdf={url(`docs/certificates/${c.file}.pdf`)}><Icon name="eye" size={14} /> View</button>
+              <a href={url(`docs/certificates/${c.file}.pdf`)} download class="btn btn-sm flex-1"><Icon name="download" size={14} /> Download</a>
+            </div>
+          </div>
+        </article>
+      ))}
+
+      {honours.map((h, i) => (
+        <article class="card spotlight lift tilt flex flex-col justify-center p-6" data-tilt="4" data-reveal style={`--d:${(certificates.length + i) * 70}ms`}>
+          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink"><Icon name="award" size={28} /></span>
+          <p class="mt-5 font-mono text-xs text-accent-ink">Honour</p>
+          <h3 class="mt-1 text-lg font-semibold leading-snug">{h.title}</h3>
+          <p class="mt-1 text-sm text-muted">{h.issuer}</p>
+          <p class="mt-1 text-sm text-faint">{h.detail}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <dialog id="cert-dialog" class="m-auto w-[min(64rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-line-strong bg-elev p-0 text-ink shadow-2xl" aria-labelledby="cert-dialog-title">
+    <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <h3 id="cert-dialog-title" class="truncate text-sm font-semibold"></h3>
+      <div class="flex shrink-0 items-center gap-2">
+        <a id="cert-dialog-pdf" href="#" download class="btn btn-sm"><Icon name="download" size={14} /> PDF</a>
+        <button type="button" id="cert-dialog-close" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:text-ink" aria-label="Close preview"><Icon name="close" /></button>
+      </div>
+    </div>
+    <div class="max-h-[calc(100dvh-7rem)] overflow-auto bg-surface-2 p-3 sm:p-5">
+      <img id="cert-dialog-img" src="" alt="" class="mx-auto h-auto max-w-full rounded-lg" />
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const dlg = document.getElementById('cert-dialog') as HTMLDialogElement;
+  const img = document.getElementById('cert-dialog-img') as HTMLImageElement;
+  const title = document.getElementById('cert-dialog-title')!;
+  const pdf = document.getElementById('cert-dialog-pdf') as HTMLAnchorElement;
+  document.querySelectorAll<HTMLButtonElement>('.cert-view').forEach((b) =>
+    b.addEventListener('click', () => {
+      img.src = b.dataset.src!;
+      img.alt = `${b.dataset.title} (portfolio copy)`;
+      title.textContent = b.dataset.title!;
+      pdf.href = b.dataset.pdf!;
+      dlg.showModal();
+    }),
+  );
+  document.getElementById('cert-dialog-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

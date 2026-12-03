@@ -1,0 +1,225 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { site, photos, stats, toolkit } from '../data/content';
+import { url } from '../lib/url';
+
+// Sensor-style signal: slow warm-up then a sharp compressor pull-down,
+// like the freezer temperature logs. Deterministic so builds are stable.
+function signalPath(width: number, height: number) {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const mid = height * 0.55;
+  const pts: string[] = [];
+  let x = 0;
+  while (x <= width) {
+    const cycle = 90 + rnd() * 70;
+    const amp = 14 + rnd() * 16;
+    for (let t = 0; t <= cycle; t += 6) {
+      const k = t / cycle;
+      // rise for 80% of the cycle, sharp fall for the rest
+      const shape = k < 0.8 ? k / 0.8 : 1 - (k - 0.8) / 0.2;
+      const y = mid - shape * amp + (rnd() - 0.5) * 3;
+      pts.push(`${(x + t).toFixed(1)},${y.toFixed(1)}`);
+    }
+    x += cycle;
+  }
+  return 'M' + pts.join(' L');
+}
+const W = 1400;
+const path = signalPath(W, 120);
+const words = site.rotating;
+---
+<section id="top" class="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
+  <!-- background: grid, glow, moving sensor line -->
+  <div class="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+  <!-- 3D wireframe gear train: follows the pointer, drag to spin -->
+  <canvas id="gears3d" class="gears3d absolute -z-10 hidden cursor-grab active:cursor-grabbing md:block" aria-hidden="true"></canvas>
+  <div class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[38rem] w-[38rem] -translate-x-1/2 rounded-full opacity-40 blur-3xl" style="background: radial-gradient(closest-side, var(--accent-glow), transparent)" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-6 -z-10 h-32 overflow-hidden opacity-60 [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]" aria-hidden="true">
+    <svg class="signal-track h-full" style={`width:${W * 2}px`} viewBox={`0 0 ${W * 2} 120`} preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sig" x1="0" x2="1">
+          <stop offset="0" stop-color="var(--accent)" stop-opacity="0.2" />
+          <stop offset="0.5" stop-color="var(--accent)" stop-opacity="0.9" />
+          <stop offset="1" stop-color="var(--accent)" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <path d={path} fill="none" stroke="url(#sig)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+      <path d={path} transform={`translate(${W} 0)`} fill="none" stroke="url(#sig)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
+
+  <div class="container-x grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+    <div class="min-w-0">
+      <p class="hero-in chip chip-accent mb-6 whitespace-normal leading-snug">
+        <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-accent"></span></span>
+        {site.availability}
+      </p>
+      <h1 class="font-[family-name:var(--font-display)] text-[clamp(2.6rem,6.8vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
+        <span class="mask-word"><span style="--i:0">Victor</span></span> <span class="mask-word"><span style="--i:1">Chimaobi</span></span><br /><span class="mask-word"><span class="text-accent-ink" style="--i:2">Chukwu</span></span>
+      </h1>
+      <p class="hero-in mt-5 text-lg font-medium text-ink/90 sm:text-xl">{site.title}</p>
+      <p class="hero-in mt-3 font-mono text-sm text-muted" data-words={words.join('|')}>
+        <span class="sr-only">{words.join(' · ')}</span>
+        <span aria-hidden="true">&gt; </span><span id="rotator" aria-hidden="true">{words[0]}</span><span class="caret text-accent-ink" aria-hidden="true">▍</span>
+      </p>
+      <p class="hero-in mt-6 max-w-xl leading-relaxed text-muted">
+        I’ve maintained refrigeration plant and an 850 kVA diesel generator, and I build models from equipment sensor data, surveys and simulation (forecasting, fault detection, explainable AI, energy-efficient control) to keep equipment like that running.
+      </p>
+      <div class="hero-in mt-8 flex flex-wrap items-center gap-3">
+        <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" size={17} /> Email me</a>
+        <a href="#projects" class="btn">View projects <Icon name="arrow" size={16} /></a>
+        <a href={url(site.cv)} download class="btn"><Icon name="download" size={16} /> Download CV</a>
+      </div>
+      <div class="hero-in mt-8 flex items-center gap-5 text-sm text-muted">
+        <span class="flex items-center gap-1.5"><Icon name="pin" size={16} /> {site.location}</span>
+        <a href={site.github} target="_blank" rel="me noopener" class="flex items-center gap-1.5 hover:text-ink"><Icon name="github" size={16} /> GitHub</a>
+        <a href={site.linkedin} target="_blank" rel="me noopener" class="flex items-center gap-1.5 hover:text-ink"><Icon name="linkedin" size={16} /> LinkedIn</a>
+        <a href={site.orcid} target="_blank" rel="me noopener" class="flex items-center gap-1.5 hover:text-ink" aria-label={`ORCID ${site.orcidId}`}><span class="font-mono text-[0.7rem] font-bold">iD</span> ORCID</a>
+      </div>
+    </div>
+
+    <div class="mx-auto w-full max-w-[18rem] sm:max-w-[22rem] lg:max-w-none">
+      <div id="portrait" class="tilt relative aspect-[4/5] w-full" data-tilt="6">
+        <!-- instrument dial behind the portrait: slowly rotating tick ring -->
+        <svg class="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70" viewBox="-100 -100 200 200" aria-hidden="true">
+          <g class="spin spin-slow">
+            {Array.from({ length: 72 }, (_, i) => (
+              <line x1="0" y1={i % 6 === 0 ? -96 : -93} x2="0" y2="-90" stroke={i % 6 === 0 ? 'var(--accent)' : 'var(--line-strong)'} stroke-width={i % 6 === 0 ? 0.8 : 0.5} transform={`rotate(${i * 5})`} />
+            ))}
+          </g>
+          <circle r="84" fill="none" stroke="var(--line)" stroke-dasharray="1 3" />
+          <path d="M -84 0 A 84 84 0 0 1 59.4 -59.4" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" class="dial-arc" pathLength="1" />
+        </svg>
+        <div class="absolute -inset-3 rounded-[2.75rem] border border-dashed border-line-strong" aria-hidden="true"></div>
+        <div class="portrait-glow pointer-events-none absolute inset-0 rounded-[2.25rem]" aria-hidden="true"></div>
+        <div class="portrait-ring relative h-full w-full overflow-hidden rounded-[2.25rem] bg-surface">
+          <Picture
+            src={photos.hero.src}
+            alt={photos.hero.alt}
+            widths={[320, 480, 720, 960]}
+            sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 18rem"
+            formats={['avif', 'webp']}
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-cover"
+            style={`object-position:${photos.hero.position}`}
+          />
+        </div>
+        <div class="hud-tag absolute -bottom-4 -left-4 hidden rounded-xl border border-line bg-elev/90 px-3 py-2 font-mono text-[0.7rem] text-muted shadow-lg backdrop-blur sm:block" style="transform: translateZ(40px)">
+          <span class="text-accent-ink">●</span> condition monitoring · ML
+        </div>
+        <div class="hud-tag absolute -right-4 top-6 hidden items-center gap-2 rounded-xl border border-line bg-elev/90 px-3 py-2 font-mono text-[0.7rem] text-muted shadow-lg backdrop-blur sm:flex" style="transform: translateZ(60px)">
+          <span class="led" data-state="ok"></span> mech. eng. → data
+        </div>
+        <!-- corner brackets -->
+        <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 14 V2 H14 M86 2 H98 V14 M98 111 V123 H86 M14 123 H2 V111" fill="none" stroke="var(--accent)" stroke-width="0.7" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- key numbers -->
+  <div class="container-x mt-16 lg:mt-24">
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
+      {stats.map((s) => (
+        <div class="bg-bg/90 px-5 py-6 backdrop-blur" data-reveal>
+          <dt class="text-xs text-muted">{s.label}</dt>
+          <dd class="mt-1 font-mono text-3xl font-semibold tracking-tight text-ink">
+            <span data-count={s.value}>{s.value.toLocaleString('en-US')}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
+  <!-- toolkit ticker -->
+  <div class="ticker mt-10 border-y border-line py-3 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+    <p class="sr-only">Toolkit: {toolkit.map((t) => t.name).join(', ')}.</p>
+    <div class="ticker-track flex w-max gap-3" aria-hidden="true">
+      {[0, 1].map((n) => (
+        <div class:list={['ticker-set flex shrink-0 gap-3', n === 1 && 'ticker-dup']}>
+          {toolkit.map((t) => (
+            <a href="#skills" tabindex="-1" class="chip shrink-0 hover:border-accent hover:text-ink"><span class="text-accent-ink">▹</span>{t.name}</a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Staggered entrance in pure CSS: runs before any JS loads, cannot get stuck hidden */
+  @keyframes hero-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-pop {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero-in { animation: hero-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero-in:nth-child(1) { animation-delay: 0.05s; }
+  .hero-in:nth-child(2) { animation-delay: 0.13s; }
+  .hero-in:nth-child(3) { animation-delay: 0.21s; }
+  .hero-in:nth-child(4) { animation-delay: 0.29s; }
+  .hero-in:nth-child(5) { animation-delay: 0.37s; }
+  .hero-in:nth-child(6) { animation-delay: 0.45s; }
+  .hero-in:nth-child(7) { animation-delay: 0.53s; }
+  #portrait { animation: hero-pop 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* the dial "sweeps" up to its reading once on load */
+  @keyframes dial { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .dial-arc { stroke-dasharray: 1; animation: dial 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both; }
+  /* heading words slide up from behind a mask, one after another */
+  .mask-word { display: inline-block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: bottom; }
+  .mask-word > span { display: inline-block; animation: mask-up 0.95s cubic-bezier(0.2, 0.75, 0.15, 1) both; animation-delay: calc(0.12s + var(--i) * 0.11s); }
+  @keyframes mask-up { from { transform: translateY(105%) rotate(4deg); } to { transform: none; } }
+  .gears3d { left: 28%; top: 50%; width: 44rem; height: 30rem; opacity: 0.4; animation: gears-in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+  @keyframes gears-in { from { opacity: 0; transform: scale(0.94); } }
+  @media (min-width: 1024px) { .gears3d { left: 30%; top: 47%; } }
+  @keyframes ticker { to { transform: translateX(calc(-50% - 0.375rem)); } }
+  .ticker { overflow: hidden; }
+  .ticker-track { animation: ticker 60s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .dial-arc { animation: none; stroke-dashoffset: 0; }
+    .ticker-track { animation: none; width: auto; justify-content: center; padding-inline: 1rem; }
+    .ticker-set { flex-wrap: wrap; justify-content: center; flex-shrink: 1; }
+    .ticker-dup { display: none; }
+  }
+</style>
+
+<script>
+  import { initCountUp } from '../scripts/countup';
+  initCountUp();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gearCanvas = document.getElementById('gears3d') as HTMLCanvasElement | null;
+  // only load and run the gears where the canvas is shown (md and up)
+  if (gearCanvas && matchMedia('(min-width: 768px)').matches) {
+    ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() =>
+      import('../scripts/gears3d').then(({ mountGears }) => mountGears(gearCanvas)),
+    );
+  }
+
+  // rotating subtitle (typed)
+  const el = document.getElementById('rotator');
+  const words = (el?.parentElement?.dataset.words ?? '').split('|');
+  if (el && words.length > 1 && !reduce) {
+    let i = 0;
+    const type = async () => {
+      const next = words[(i = (i + 1) % words.length)];
+      for (let n = el.textContent!.length; n >= 0; n--) {
+        el.textContent = el.textContent!.slice(0, n);
+        await new Promise((r) => setTimeout(r, 28));
+      }
+      for (let n = 1; n <= next.length; n++) {
+        el.textContent = next.slice(0, n);
+        await new Promise((r) => setTimeout(r, 55));
+      }
+      setTimeout(type, 2200);
+    };
+    setTimeout(type, 2400);
+  }
+</script>

@@ -1,0 +1,321 @@
+{
+  "project": "freezer-fault-detection",
+  "title": "Fault Detection from Sensor Data in Ultra-Low-Temperature Freezers",
+  "source": "Aggregate results from the paper’s analysis files. Freezer sensor logs: Huang et al., Danish National Biobank freezers (public).",
+  "kpis": {
+    "freezers": 37,
+    "years_of_data": "2012–2023 (11 years)",
+    "minute_records_after_cleaning": 175748139,
+    "primary_faults": 23,
+    "evaluable_early_warning_faults": 19,
+    "forecast_horizon_minutes": 30
+  },
+  "forecast_error_static_models_degC": {
+    "median_over_freezers": {
+      "Physics model (P)": 0.962,
+      "XGBoost (M)": 0.955,
+      "Hybrid (H)": 0.953,
+      "Trees on P inputs (Mr)": 0.888,
+      "No change": 0.905,
+      "Training mean": 0.9
+    }
+  },
+  "refit_vs_static_degC": {
+    "note": "From the first refit date on; median over freezers",
+    "overall": {
+      "XGBoost fitted once": 0.974,
+      "XGBoost refitted every 91 days": 0.481,
+      "No change": 0.882
+    },
+    "by_months_since_training": [
+      {
+        "months": "3–6",
+        "fitted_once": 0.502,
+        "refitted": 0.362,
+        "no_change": 0.871
+      },
+      {
+        "months": "6–12",
+        "fitted_once": 0.779,
+        "refitted": 0.437,
+        "no_change": 0.886
+      },
+      {
+        "months": "12–24",
+        "fitted_once": 0.903,
+        "refitted": 0.435,
+        "no_change": 0.86
+      },
+      {
+        "months": "24–48",
+        "fitted_once": 0.971,
+        "refitted": 0.362,
+        "no_change": 0.83
+      },
+      {
+        "months": "48+",
+        "fitted_once": 1.08,
+        "refitted": 0.562,
+        "no_change": 0.955
+      }
+    ]
+  },
+  "detector_mean_rank": {
+    "note": "0.5 = chance. planned = 30 days before the service visit; added = 30 days before the first warm day (early warning).",
+    "detectors": [
+      {
+        "detector": "H",
+        "label": "Hybrid error (H)",
+        "planned": {
+          "mean_rank": 0.607,
+          "p_vs_chance": 0.0895,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.363,
+          "p_vs_chance": 0.9729,
+          "faults": 19
+        }
+      },
+      {
+        "detector": "M",
+        "label": "XGBoost error (M)",
+        "planned": {
+          "mean_rank": 0.516,
+          "p_vs_chance": 0.4271,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.362,
+          "p_vs_chance": 0.9725,
+          "faults": 19
+        }
+      },
+      {
+        "detector": "MR",
+        "label": "Refitted XGBoost error (MR)",
+        "planned": {
+          "mean_rank": 0.745,
+          "p_vs_chance": 0.0005,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.57,
+          "p_vs_chance": 0.1693,
+          "faults": 19
+        }
+      },
+      {
+        "detector": "B0",
+        "label": "Both-compressors share (B0)",
+        "planned": {
+          "mean_rank": 0.82,
+          "p_vs_chance": 0.0,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.67,
+          "p_vs_chance": 0.0078,
+          "faults": 19
+        }
+      },
+      {
+        "detector": "T",
+        "label": "Twin fall rate (T)",
+        "planned": {
+          "mean_rank": 0.737,
+          "p_vs_chance": 0.0007,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.593,
+          "p_vs_chance": 0.105,
+          "faults": 18
+        }
+      },
+      {
+        "detector": "C0",
+        "label": "Chamber minus setpoint (C0)",
+        "planned": {
+          "mean_rank": 0.749,
+          "p_vs_chance": 0.0006,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.63,
+          "p_vs_chance": 0.0302,
+          "faults": 19
+        }
+      },
+      {
+        "detector": "A0",
+        "label": "Own alarms (A0)",
+        "planned": {
+          "mean_rank": 0.861,
+          "p_vs_chance": 0.0,
+          "faults": 16
+        },
+        "added": {
+          "mean_rank": 0.641,
+          "p_vs_chance": 0.0042,
+          "faults": 19
+        }
+      }
+    ]
+  },
+  "alerts_added_analysis": {
+    "note": "Alert = day whose running mean exceeds the 95th percentile of the freezer's earlier ordinary-window scores; descriptive",
+    "of_faults": 19,
+    "rows": [
+      {
+        "detector": "A0",
+        "faults_alerted": 5,
+        "median_lead_days": 1.0,
+        "alert_days_per_freezer_year": 2.2
+      },
+      {
+        "detector": "B0",
+        "faults_alerted": 4,
+        "median_lead_days": 16.5,
+        "alert_days_per_freezer_year": 8.8
+      },
+      {
+        "detector": "C0",
+        "faults_alerted": 2,
+        "median_lead_days": 8.0,
+        "alert_days_per_freezer_year": 0.0
+      },
+      {
+        "detector": "H",
+        "faults_alerted": 0,
+        "median_lead_days": null,
+        "alert_days_per_freezer_year": 9.1
+      },
+      {
+        "detector": "M",
+        "faults_alerted": 0,
+        "median_lead_days": null,
+        "alert_days_per_freezer_year": 9.4
+      },
+      {
+        "detector": "Mr",
+        "faults_alerted": 0,
+        "median_lead_days": null,
+        "alert_days_per_freezer_year": 6.1
+      },
+      {
+        "detector": "P",
+        "faults_alerted": 0,
+        "median_lead_days": null,
+        "alert_days_per_freezer_year": 6.7
+      },
+      {
+        "detector": "S",
+        "faults_alerted": 2,
+        "median_lead_days": 15.5,
+        "alert_days_per_freezer_year": 5.5
+      },
+      {
+        "detector": "T",
+        "faults_alerted": 1,
+        "median_lead_days": 30.0,
+        "alert_days_per_freezer_year": 0.0
+      }
+    ]
+  },
+  "sensitivity_added_mean_rank": {
+    "baseline": {
+      "H": 0.363,
+      "M": 0.362,
+      "MR": 0.57,
+      "B0": 0.67,
+      "T": 0.593,
+      "A0": 0.641
+    },
+    "window 14": {
+      "H": 0.308,
+      "M": 0.33,
+      "MR": 0.616,
+      "B0": 0.672,
+      "T": 0.63,
+      "A0": 0.642
+    },
+    "window 60": {
+      "H": 0.341,
+      "M": 0.376,
+      "MR": 0.622,
+      "B0": 0.64,
+      "T": 0.608,
+      "A0": 0.6
+    },
+    "plain mean": {
+      "H": 0.271,
+      "M": 0.31,
+      "MR": 0.594,
+      "B0": 0.652,
+      "T": 0.602,
+      "A0": 0.65
+    },
+    "excursions absent": {
+      "H": 0.37,
+      "M": 0.367,
+      "MR": 0.574,
+      "B0": 0.678,
+      "T": 0.601,
+      "A0": 0.652
+    },
+    "signed error": {
+      "H": 0.496,
+      "M": 0.474,
+      "MR": 0.515,
+      "B0": 0.67,
+      "T": 0.593,
+      "A0": 0.641
+    },
+    "without \"No fix\"": {
+      "H": 0.354,
+      "M": 0.354,
+      "MR": 0.575,
+      "B0": 0.665,
+      "T": 0.582,
+      "A0": 0.644
+    },
+    "baseline 90": {
+      "H": 0.357,
+      "M": 0.384,
+      "MR": 0.538,
+      "B0": 0.606,
+      "T": 0.541,
+      "A0": 0.641
+    },
+    "baseline 365": {
+      "H": 0.372,
+      "M": 0.349,
+      "MR": 0.566,
+      "B0": 0.598,
+      "T": 0.473,
+      "A0": 0.641
+    },
+    "service-report years": {
+      "H": 0.383,
+      "M": 0.397,
+      "MR": 0.608,
+      "B0": 0.676,
+      "T": 0.596,
+      "A0": 0.669
+    },
+    "no chilled-water change": {
+      "H": 0.356,
+      "M": 0.364,
+      "MR": 0.565,
+      "B0": 0.672,
+      "T": 0.589,
+      "A0": 0.642
+    }
+  },
+  "links": {
+    "github": "https://github.com/online-engineer/ult-freezer-fault-detection",
+    "doi": "https://doi.org/10.5281/zenodo.24794115"
+  },
+  "status": "Manuscript complete, 2026"
+}

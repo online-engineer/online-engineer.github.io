@@ -1,0 +1,209 @@
+---
+/**
+ * Full CV in the site's own theme. `npm run cv` prints this page (light
+ * theme, A4) to public/docs/Victor_Chukwu_CV.pdf. Content: src/data/cv.ts.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { cv } from '../data/cv';
+import { site } from '../data/content';
+import { url } from '../lib/url';
+
+const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const LINK = new RegExp('\\[([^\\]]+)\\]\\(([^)]+)\\)', 'g');
+/** escape text, then turn [text](url) into links */
+const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a href="' + h + '" target="_blank" rel="noopener">' + t + '</a>');
+---
+<Base title="CV" description="Curriculum vitae of Victor Chimaobi Chukwu: mechanical engineer working on predictive maintenance, instrumentation data and machine learning.">
+  <section class="cv-page relative pt-28 pb-20 sm:pt-32">
+    <div class="bg-grid no-print pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem]" aria-hidden="true"></div>
+    <div class="container-x">
+      <div class="mx-auto max-w-[54rem]">
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <a href={url('')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={15} /> Home</a>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="cv-print" class="btn btn-sm">Print</button>
+            <a href={url(site.cv)} download class="btn btn-primary btn-sm"><Icon name="download" size={15} /> Download PDF</a>
+          </div>
+        </div>
+
+        <article class="cv-sheet card mt-6 p-6 sm:p-10 lg:p-12">
+          <header class="cv-head border-b-2 border-accent pb-5">
+            <h1 class="text-[clamp(2.1rem,5vw,3.1rem)] font-extrabold leading-none tracking-[-0.035em]">{cv.name}</h1>
+            <p class="mt-3 font-semibold text-accent-ink">{cv.headline.join(' · ')}</p>
+            {cv.contact.map((line) => (
+              <p class="cv-contact mt-1.5 flex flex-wrap gap-x-2 text-sm text-muted">
+                {line.map((c, i) => (
+                  <span class="whitespace-nowrap">
+                    {i > 0 && <span aria-hidden="true" class="mr-2 text-faint">·</span>}
+                    {c.label && <span>{c.label} </span>}
+                    {c.href ? <a href={c.href} target="_blank" rel="noopener" class="text-accent-ink hover:underline">{c.text}</a> : c.text}
+                  </span>
+                ))}
+              </p>
+            ))}
+          </header>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Profile</h2>
+            <p class="leading-relaxed text-ink/90">{cv.profile}</p>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Core competencies</h2>
+            <ul class="cv-list cv-cols">
+              {cv.competencies.map((c) => <li>{c}</li>)}
+            </ul>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Research experience</h2>
+            {cv.research.map((r) => (
+              <div class="cv-entry">
+                <div class="cv-row">
+                  <h3 class="cv-title">{r.title}</h3>
+                  <span class="cv-date">{r.date}</span>
+                </div>
+                <p class="cv-meta">{r.meta.join(' · ')}</p>
+                <ul class="cv-list">
+                  {r.bullets.map((b) => <li set:html={md(b)} />)}
+                </ul>
+              </div>
+            ))}
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Publications and manuscripts</h2>
+            <ol class="cv-pubs">
+              {cv.publications.map((p, i) => (
+                <li class="cv-entry">
+                  <span class="cv-num">{i + 1}.</span>
+                  <div>
+                    <p class="text-sm font-semibold">{p.authors}</p>
+                    {p.href
+                      ? <a href={p.href} target="_blank" rel="noopener" class="cv-pub-title text-accent-ink hover:underline">{p.title}</a>
+                      : <p class="cv-pub-title">{p.title}</p>}
+                    <p class="cv-status" set:html={md(p.status)} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Work experience</h2>
+            {cv.work.map((w) => (
+              <div class:list={['cv-entry', w.sub && 'cv-sub']}>
+                <div class="cv-row">
+                  <h3 class="cv-title">{w.role}</h3>
+                  <span class="cv-date">{w.date}</span>
+                </div>
+                {w.bullets.length > 0 && <ul class="cv-list">{w.bullets.map((b) => <li set:html={md(b)} />)}</ul>}
+              </div>
+            ))}
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Education</h2>
+            <div class="cv-entry">
+              <div class="cv-row">
+                <h3 class="cv-title">{cv.education.degree}</h3>
+                <span class="cv-date">{cv.education.date}</span>
+              </div>
+              <p class="cv-meta">{cv.education.meta.join(' · ')}</p>
+              <ul class="cv-list"><li>Thesis: <em>{cv.education.thesis}</em>.</li></ul>
+            </div>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Technical skills</h2>
+            <dl class="grid gap-1.5">
+              {cv.skills.map(([k, v]) => (
+                <div class="cv-skill"><dt class="inline font-semibold text-accent-ink">{k}:</dt> <dd class="inline text-ink/90">{v}</dd></div>
+              ))}
+            </dl>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">Leadership and honours</h2>
+            <ul class="cv-list">
+              {cv.honours.map((h) => <li>{h}</li>)}
+            </ul>
+          </section>
+
+          <section class="cv-sec" data-reveal>
+            <h2 class="cv-h">References</h2>
+            <p class="font-semibold">{cv.references}</p>
+          </section>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cv-sec { margin-top: 1.9rem; }
+  .cv-h {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .cv-entry + .cv-entry { margin-top: 1rem; }
+  .cv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .cv-title { font-size: 1.02rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .cv-date { flex-shrink: 0; font-family: var(--font-mono); font-size: 0.75rem; color: var(--faint); white-space: nowrap; }
+  .cv-meta { margin-top: 0.15rem; font-size: 0.85rem; font-style: italic; color: var(--faint); }
+  .cv-sub { margin-left: 0.25rem; padding-left: 0.9rem; border-left: 2px solid var(--line-strong); }
+  .cv-entry + .cv-sub { margin-top: 0.6rem; }
+
+  .cv-list { margin-top: 0.45rem; display: grid; gap: 0.3rem; }
+  .cv-list li { position: relative; padding-left: 1.05rem; line-height: 1.6; color: color-mix(in oklab, var(--text) 90%, transparent); }
+  .cv-list li::before { content: '▸'; position: absolute; left: 0; top: 0.02em; font-size: 0.8em; color: var(--accent); }
+  .cv-cols { grid-template-columns: 1fr; column-gap: 2rem; }
+  @media (min-width: 640px) { .cv-cols { grid-template-columns: 1fr 1fr; } }
+
+  .cv-pubs { display: grid; gap: 0.9rem; }
+  .cv-pubs > li { display: grid; grid-template-columns: 1.6rem 1fr; }
+  .cv-pubs > li + li { margin-top: 0; }
+  .cv-num { font-family: var(--font-mono); font-weight: 600; color: var(--accent-ink); padding-top: 0.05rem; }
+  .cv-pub-title { display: block; margin-top: 0.1rem; font-weight: 650; line-height: 1.4; }
+  .cv-status { margin-top: 0.2rem; font-size: 0.85rem; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+
+  .cv-sheet :global(a:not(.btn)) { color: var(--accent-ink); }
+  .cv-sheet :global(li a:hover), .cv-status :global(a:hover) { text-decoration: underline; }
+  .cv-skill { line-height: 1.6; }
+
+  /* ---------- Print / PDF: A4, light theme, no chrome ---------- */
+  @page { size: A4; margin: 13mm 15mm 14mm; }
+  @media print {
+    .cv-page { padding: 0; }
+    .cv-page :global(.container-x) { max-width: none; padding: 0; }
+    .cv-sheet { border: 0; border-radius: 0; box-shadow: none; background: none; padding: 0; margin: 0; }
+    .cv-sheet::before, .cv-sheet::after { display: none; }
+    /* print type scale: ~9.5pt body, like a normal CV */
+    :global(html) { font-size: 12.6px; }
+    .cv-head h1 { font-size: 2.5rem; }
+    .cv-sec { margin-top: 1.05rem; }
+    .cv-h { margin-bottom: 0.6rem; }
+    .cv-entry + .cv-entry { margin-top: 0.75rem; }
+    .cv-list { gap: 0.15rem; margin-top: 0.3rem; }
+    .cv-list li, .cv-skill, .cv-sec > p { line-height: 1.45; }
+    .cv-pubs { gap: 0.6rem; }
+    /* page breaks: never strand a heading or a job/project title; a long
+       entry may break between bullets, never inside one */
+    .cv-h, .cv-row, .cv-meta, .cv-pubs .cv-num { break-after: avoid; page-break-after: avoid; }
+    .cv-row + .cv-list > li:first-child, .cv-meta + .cv-list > li:first-child { break-before: avoid; }
+    .cv-pubs > li, .cv-skill, .cv-list li, .cv-head, .cv-row { break-inside: avoid; page-break-inside: avoid; }
+    .cv-cols { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<script>
+  document.getElementById('cv-print')?.addEventListener('click', () => window.print());
+</script>

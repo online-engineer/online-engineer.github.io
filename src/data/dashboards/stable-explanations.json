@@ -1,0 +1,175 @@
+{
+  "project": "stable-explanations",
+  "title": "Do Stable Explanations Mean Correct Explanations?",
+  "source": "Aggregate results from the paper’s analysis files. Datasets: AI4I 2020 (UCI, public) and SCANIA Component X (public).",
+  "kpis": {
+    "failures_explained_per_setting": "324–330",
+    "models": 3,
+    "explanation_methods": 3,
+    "settings": 12
+  },
+  "headline": "Best model (XGBoost): explanations correct for 38–58% of failures with exact Shapley values; none of the three checks (stability, model agreement, method agreement) was consistently associated with correctness under the planned measure.",
+  "settings": [
+    {
+      "feature_set": "R raw readings",
+      "split": "Random",
+      "model": "Logistic regression",
+      "auc": 0.901,
+      "recall_pct": 46.6,
+      "correct_explanations_pct_exact_shapley": 12.3,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.579,
+        "LIME": 0.531,
+        "TreeSHAP": null
+      }
+    },
+    {
+      "feature_set": "R raw readings",
+      "split": "Random",
+      "model": "XGBoost",
+      "auc": 0.976,
+      "recall_pct": 71.4,
+      "correct_explanations_pct_exact_shapley": 58.3,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.78,
+        "LIME": 0.56,
+        "TreeSHAP": 0.567
+      }
+    },
+    {
+      "feature_set": "R raw readings",
+      "split": "Random",
+      "model": "Neural network",
+      "auc": 0.955,
+      "recall_pct": 56.3,
+      "correct_explanations_pct_exact_shapley": 27.5,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.686,
+        "LIME": 0.538,
+        "TreeSHAP": 0.567
+      }
+    },
+    {
+      "feature_set": "R raw readings",
+      "split": "Blocked",
+      "model": "Logistic regression",
+      "auc": 0.846,
+      "recall_pct": 36.6,
+      "correct_explanations_pct_exact_shapley": 13.6,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.549,
+        "LIME": 0.497,
+        "TreeSHAP": 0.567
+      }
+    },
+    {
+      "feature_set": "R raw readings",
+      "split": "Blocked",
+      "model": "XGBoost",
+      "auc": 0.954,
+      "recall_pct": 46.3,
+      "correct_explanations_pct_exact_shapley": 42.6,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.739,
+        "LIME": 0.418,
+        "TreeSHAP": 0.494
+      }
+    },
+    {
+      "feature_set": "R raw readings",
+      "split": "Blocked",
+      "model": "Neural network",
+      "auc": 0.926,
+      "recall_pct": 46.3,
+      "correct_explanations_pct_exact_shapley": 17.0,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.634,
+        "LIME": 0.482,
+        "TreeSHAP": 0.494
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Random",
+      "model": "Logistic regression",
+      "auc": 0.865,
+      "recall_pct": 36.6,
+      "correct_explanations_pct_exact_shapley": 3.3,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.425,
+        "LIME": 0.359,
+        "TreeSHAP": 0.494
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Random",
+      "model": "XGBoost",
+      "auc": 0.983,
+      "recall_pct": 81.1,
+      "correct_explanations_pct_exact_shapley": 46.1,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.749,
+        "LIME": 0.372,
+        "TreeSHAP": 0.59
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Random",
+      "model": "Neural network",
+      "auc": 0.97,
+      "recall_pct": 70.8,
+      "correct_explanations_pct_exact_shapley": 22.4,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.594,
+        "LIME": 0.387,
+        "TreeSHAP": 0.59
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Blocked",
+      "model": "Logistic regression",
+      "auc": 0.79,
+      "recall_pct": 30.4,
+      "correct_explanations_pct_exact_shapley": 2.4,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.398,
+        "LIME": 0.331,
+        "TreeSHAP": 0.59
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Blocked",
+      "model": "XGBoost",
+      "auc": 0.973,
+      "recall_pct": 56.6,
+      "correct_explanations_pct_exact_shapley": 37.9,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.718,
+        "LIME": 0.256,
+        "TreeSHAP": 0.527
+      }
+    },
+    {
+      "feature_set": "P physical quantities",
+      "split": "Blocked",
+      "model": "Neural network",
+      "auc": 0.957,
+      "recall_pct": 46.9,
+      "correct_explanations_pct_exact_shapley": 17.3,
+      "mean_attribution_share": {
+        "Exact Shapley": 0.561,
+        "LIME": 0.294,
+        "TreeSHAP": 0.527
+      }
+    }
+  ],
+  "links": {
+    "github": "https://github.com/online-engineer/stable-explanations-pdm",
+    "doi": "https://doi.org/10.5281/zenodo.24765344"
+  },
+  "status": "Under review, International Journal of Prognostics and Health Management"
+}

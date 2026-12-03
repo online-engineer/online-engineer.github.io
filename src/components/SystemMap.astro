@@ -1,0 +1,208 @@
+---
+/**
+ * "The system I work on": a solid, lit 3D walk-in cold room (Three.js, lazy-loaded,
+ * see src/scripts/coldroom3d.ts) with the refrigerant glowing round the circuit.
+ * Every labelled marker is a button that maps to a project or a skill area.
+ * Physics text is general textbook description; project text comes from content.ts.
+ */
+import Icon from './Icon.astro';
+import { projects } from '../data/content';
+import { url } from '../lib/url';
+
+const P = Object.fromEntries(projects.map((p) => [p.slug, p]));
+type Spot = { key: string; name: string; physics: string; tag: string; kind: 'plant' | 'project'; project?: string; skill?: string };
+const spots: Spot[] = [
+  { key: 'compressor', name: 'Compressor', kind: 'plant', tag: 'Thermofluids', physics: 'Squeezes cold, low-pressure vapour into hot, high-pressure vapour. It is the motor of the cycle and the biggest energy user.', skill: 'Refrigeration & thermofluids' },
+  { key: 'condenser', name: 'Condenser + fan', kind: 'plant', tag: 'Heat transfer', physics: 'Hot vapour gives its heat to the room air and condenses to liquid.', skill: 'Heat transfer' },
+  { key: 'valve', name: 'Expansion valve', kind: 'plant', tag: 'Thermodynamics', physics: 'A sudden pressure drop makes the liquid flash to a cold mixture, ready to absorb heat.', skill: 'Thermodynamics' },
+  { key: 'evaporator', name: 'Evaporator · cold room', kind: 'plant', tag: 'Cold storage', physics: 'The cold refrigerant boils inside the evaporator and its fans pull heat out of the room and the stored samples.', project: 'freezer-fault-detection' },
+  { key: 'detector', name: 'Fault detector', kind: 'project', tag: 'Fault detection', physics: 'Twin probes log the chamber temperature every minute. Forecast errors and simple signals warn before a fault.', project: 'freezer-fault-detection' },
+  { key: 'xai', name: 'Why did it flag? (XAI)', kind: 'project', tag: 'Explainable AI', physics: 'When a model predicts a failure, Shapley-value explanations name the readings responsible — but are they right?', project: 'stable-explanations' },
+  { key: 'mpc', name: 'ANN-MPC controller', kind: 'project', tag: 'Predictive control', physics: 'A neural-network model predicts the room temperature ahead, so the controller can plan compressor speed instead of switching on/off.', project: 'ann-mpc-cold-storage' },
+  { key: 'power', name: 'Energy supply', kind: 'project', tag: 'Energy pathways', physics: 'Electricity for the plant: bought from a supplier or generated on-site from renewables.', project: 'eu-energy-pathways' },
+];
+const payload = spots.map((s) => {
+  const p = s.project ? P[s.project] : undefined;
+  return { ...s, title: p?.title, result: p?.keyResult, href: p ? url(`projects/${p.slug}`) : url('#skills') };
+});
+---
+<section id="system" class="relative py-20 sm:py-28">
+  <div class="container-x">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">00 · System map</p>
+      <h2 class="section-title mt-3">One cold-chain system. Four research questions.</h2>
+      <p class="mt-4 text-muted">A walk-in cold room, drawn live in 3D with the refrigerant running round the circuit. Each marker is a part of the system or a place where one of my projects plugs in — hover, tap or tab through them, or drag to turn the room.</p>
+    </div>
+
+    <div class="mt-10 grid gap-5 xl:grid-cols-[1.75fr_1fr]">
+      <div class="card relative flex flex-col overflow-hidden p-2 sm:p-4" data-reveal>
+        <div class="bg-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
+        <div id="sysmap" class="map-stage relative" role="group" aria-label="Animated 3D cold room with its refrigeration circuit. Select a marker to read about that part.">
+          <canvas id="coldroom" class="block h-full w-full" aria-hidden="true"></canvas>
+          <p class="map-loading" aria-hidden="true"><span class="map-loading-text">Loading the 3D cold room…</span><span class="map-fallback-text">The 3D view needs WebGL. Use the buttons beside it to explore each part.</span></p>
+          {spots.map((s) => (
+            <button type="button" class:list={['spot', `spot-${s.kind}`]} data-key={s.key} data-side={s.key === 'power' ? 'down' : s.key === 'condenser' ? 'up' : ['detector', 'evaporator', 'mpc'].includes(s.key) ? 'left' : 'right'} aria-label={`${s.name}: ${s.tag}`}>
+              <span class="spot-dot" aria-hidden="true"></span>
+              <span class="spot-text" aria-hidden="true"><b>{s.name.split(' ·')[0].split(' (')[0]}</b><small>{s.tag}</small></span>
+            </button>
+          ))}
+        </div>
+        <!-- legend: refrigerant state and marker types -->
+        <ul class="relative mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2 pb-1 font-mono text-[0.7rem] text-muted" aria-label="Legend">
+          <li class="flex items-center gap-1.5"><span class="lg-dot" style="background:var(--s4)"></span>hot vapour</li>
+          <li class="flex items-center gap-1.5"><span class="lg-dot" style="background:var(--s2)"></span>liquid</li>
+          <li class="flex items-center gap-1.5"><span class="lg-dot" style="background:var(--s1)"></span>cold mix · cold vapour</li>
+          <li class="ml-auto flex items-center gap-1.5"><span class="lg-ring"></span>skill area</li>
+          <li class="flex items-center gap-1.5"><span class="lg-ring lg-proj"></span>my project</li>
+        </ul>
+      </div>
+
+      <aside id="map-panel" class="card relative flex flex-col p-6" data-reveal style="--d:120ms" aria-live="off">
+        <div class="flex items-center justify-between">
+          <p class="font-mono text-xs uppercase tracking-wider text-faint">Component</p>
+          <span class="flex items-center gap-2 font-mono text-[0.7rem] text-faint"><span id="map-led" class="led" data-state="ok"></span><span id="map-mode">auto tour</span></span>
+        </div>
+        <h3 id="map-name" class="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight">Pick a part of the cold room</h3>
+        <p id="map-physics" class="mt-3 leading-relaxed text-muted">Refrigerant flows round the circuit: hot from the compressor, cooled to liquid in the condenser, flashed cold in the valve, and boiled in the evaporator inside the room.</p>
+        <div id="map-project" class="mt-5 hidden rounded-xl border border-accent/40 bg-accent-soft p-4">
+          <p class="font-mono text-[0.7rem] uppercase tracking-wider text-accent-ink">My project here</p>
+          <p id="map-title" class="mt-1 font-semibold leading-snug"></p>
+          <p id="map-result" class="mt-2 text-sm text-muted"></p>
+        </div>
+        <p id="map-skill" class="mt-5 hidden text-sm text-muted"></p>
+        <a id="map-link" href={url('#projects')} class="btn btn-primary mt-auto self-start translate-y-0"><span id="map-link-text">See the projects</span> <Icon name="arrow" size={16} /></a>
+        <div class="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="Jump to a component">
+          {spots.map((s) => <button type="button" class="map-pill chip cursor-pointer hover:text-ink" data-key={s.key}>{s.name.split(' ·')[0].split(' +')[0]}</button>)}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="map-data" set:html={JSON.stringify(payload)} />
+
+<style>
+  .map-stage { aspect-ratio: 4 / 3.1; }
+  @media (min-width: 640px) { .map-stage { aspect-ratio: 860 / 480; } }
+  /* beside the panel: fill the card's full height */
+  @media (min-width: 1280px) { .map-stage { aspect-ratio: auto; flex: 1; min-height: 26rem; } }
+
+  /* hotspots: a dot on the part, with a label beside it (labels hidden on phones) */
+  .spot {
+    position: absolute; left: 0; top: 0; z-index: 2;
+    display: flex; align-items: center; gap: 0.4rem;
+    transform: translate(calc(var(--x, -99px) - 7px), calc(var(--y, -99px) - 7px));
+    background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+    transition: opacity 0.3s; outline: none; pointer-events: none;
+  }
+  /* only the dot takes the pointer, so an open label never blocks another marker */
+  .spot-dot { pointer-events: auto; }
+  .spot-dot::before { content: ''; position: absolute; inset: -9px; border-radius: inherit; }
+  .spot[data-side='left'] { flex-direction: row-reverse; transform: translate(calc(var(--x, -99px) - 100% + 7px), calc(var(--y, -99px) - 7px)); text-align: right; }
+  .spot[data-side='up'] { flex-direction: column-reverse; gap: 0.3rem; transform: translate(calc(var(--x, -99px) - 50%), calc(var(--y, -99px) - 100% + 7px)); text-align: center; }
+  .spot[data-side='down'] { flex-direction: column; gap: 0.3rem; transform: translate(calc(var(--x, -99px) - 50%), calc(var(--y, -99px) - 7px)); text-align: center; }
+  .spot[data-side='up'] .spot-text, .spot[data-side='down'] .spot-text { align-items: center; }
+  .spot-dot {
+    position: relative; flex: none; width: 14px; height: 14px; border-radius: 999px;
+    border: 2px solid var(--accent); background: color-mix(in oklab, var(--surface) 70%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  .spot-project .spot-dot { border-color: var(--s3); box-shadow: 0 0 0 3px color-mix(in oklab, var(--s3) 20%, transparent); }
+  .spot-dot::after { content: ''; position: absolute; inset: -6px; border-radius: inherit; border: 1px solid currentColor; color: var(--accent); opacity: 0; animation: spot-ping 2.4s ease-out infinite; }
+  .spot-project .spot-dot::after { color: var(--s3); }
+  @keyframes spot-ping { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+  .spot-text {
+    display: none; flex-direction: column; line-height: 1.15; white-space: nowrap;
+    padding: 0.18rem 0.45rem; border-radius: 0.45rem; border: 1px solid var(--line-strong);
+    background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.5);
+  }
+  .spot-text b { font: 700 0.7rem var(--font-mono); letter-spacing: 0.04em; color: var(--text); }
+  .spot:hover, .spot.on, .spot:focus-visible { z-index: 3; }
+  .spot-text small { font: 500 0.62rem var(--font-mono); color: var(--accent-ink); }
+  .spot-project .spot-text small { color: var(--s3); }
+  /* clean callouts: only the selected (or hovered / focused) part is labelled */
+  @media (min-width: 640px) { .spot:hover .spot-text, .spot.on .spot-text, .spot:focus-visible .spot-text { display: flex; animation: callout-in 0.25s ease-out; } }
+  @keyframes callout-in { from { opacity: 0; transform: scale(0.94); } }
+  /* until the 3D scene is ready the markers have nowhere to sit */
+  #sysmap:not([data-ready]) .spot { visibility: hidden; }
+  .map-loading { position: absolute; inset: 0; display: grid; place-items: center; font: 500 0.75rem var(--font-mono); color: var(--faint); }
+  #sysmap[data-ready] .map-loading { display: none; }
+  .map-fallback-text, #sysmap[data-fallback] .map-loading-text { display: none; }
+  #sysmap[data-fallback] .map-fallback-text { display: block; max-width: 22rem; text-align: center; }
+  .spot:hover .spot-text, .spot.on .spot-text, .spot:focus-visible .spot-text { border-color: var(--accent); }
+  .spot.on .spot-dot, .spot:focus-visible .spot-dot { background: var(--accent); }
+  .spot-project.on .spot-dot, .spot-project:focus-visible .spot-dot { background: var(--s3); }
+  #sysmap.has-sel .spot:not(.on) { opacity: 0.5; }
+
+  .lg-dot { width: 0.6rem; height: 0.6rem; border-radius: 999px; }
+  .lg-ring { width: 0.7rem; height: 0.7rem; border-radius: 999px; border: 2px solid var(--accent); }
+  .lg-ring.lg-proj { border-color: var(--s3); }
+  .map-pill[aria-pressed='true'] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+  @media (prefers-reduced-motion: reduce) { .spot-dot::after { animation: none; } }
+</style>
+
+<script>
+  type S = { key: string; name: string; physics: string; title?: string; result?: string; skill?: string; href: string };
+  const data: S[] = JSON.parse(document.getElementById('map-data')!.textContent!);
+  const stage = document.getElementById('sysmap')!;
+  const spots = [...stage.querySelectorAll<HTMLButtonElement>('.spot')];
+  const pills = [...document.querySelectorAll<HTMLButtonElement>('.map-pill')];
+  const $ = (id: string) => document.getElementById(id)!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // load the 3D scene (Three.js) only when the map comes near the screen
+  const lazy = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    lazy.disconnect();
+    import('../scripts/coldroom3d')
+      .then(({ mountColdRoom }) => mountColdRoom(document.getElementById('coldroom') as HTMLCanvasElement, stage, new Map(spots.map((b) => [b.dataset.key!, b]))))
+      .catch(() => (stage.dataset.fallback = 'true'));
+  }, { rootMargin: '600px 0px' });
+  lazy.observe(stage);
+
+  const select = (key: string) => {
+    const s = data.find((d) => d.key === key)!;
+    stage.classList.add('has-sel');
+    stage.dataset.sel = key;
+    spots.forEach((g) => { g.classList.toggle('on', g.dataset.key === key); g.setAttribute('aria-pressed', String(g.dataset.key === key)); });
+    pills.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
+    $('map-name').textContent = s.name;
+    $('map-physics').textContent = s.physics;
+    $('map-project').classList.toggle('hidden', !s.title);
+    $('map-skill').classList.toggle('hidden', !s.skill);
+    if (s.title) { $('map-title').textContent = s.title; $('map-result').textContent = s.result ?? ''; }
+    if (s.skill) $('map-skill').textContent = `Skill area: ${s.skill}.`;
+    ($('map-link') as HTMLAnchorElement).href = s.href;
+    $('map-link-text').textContent = s.title ? 'Open case study & dashboard' : 'See my skills';
+  };
+
+  // auto tour until the visitor touches anything
+  let tour: number | undefined;
+  let i = 0;
+  const stopTour = () => {
+    if (tour) clearInterval(tour);
+    tour = undefined;
+    $('map-mode').textContent = 'manual';
+    $('map-led').dataset.state = 'warn';
+    // announce the panel only for parts the visitor picks, never for the automatic tour
+    $('map-panel').setAttribute('aria-live', 'polite');
+  };
+  const startTour = () => {
+    if (reduce || tour) return;
+    tour = window.setInterval(() => select(data[(i = (i + 1) % data.length)].key), 3200);
+  };
+  if (reduce) { $('map-mode').textContent = 'manual'; $('map-panel').setAttribute('aria-live', 'polite'); }
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && $('map-mode').textContent === 'auto tour') { select(data[i].key); startTour(); }
+    else if (!e.isIntersecting && tour) { clearInterval(tour); tour = undefined; }
+  }, { threshold: 0.35 }).observe(stage);
+
+  const pick = (key: string) => { stopTour(); select(key); };
+  spots.forEach((g) => {
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(g.dataset.key!); });
+    g.addEventListener('click', () => pick(g.dataset.key!));
+    g.addEventListener('focus', () => pick(g.dataset.key!));
+  });
+  pills.forEach((b) => b.addEventListener('click', () => pick(b.dataset.key!)));
+</script>

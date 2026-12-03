@@ -1,0 +1,150 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/content';
+import { url } from '../lib/url';
+
+const { home = false } = Astro.props as { home?: boolean };
+const links = [
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'research', label: 'Research' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'certificates', label: 'Awards' },
+  { id: 'services', label: 'Services' },
+  { id: 'contact', label: 'Contact' },
+];
+// on inner pages the sections live on the home page, so link there (respects the base path)
+const href = (id: string) => (home ? `#${id}` : url(`/#${id}`));
+const onDashboard = Astro.url.pathname.replace(/\/$/, '').endsWith('/dashboard');
+const onCv = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
+---
+<header id="site-nav" class="fixed inset-x-0 top-0 z-50 transition-[background,border-color,backdrop-filter] duration-300 border-b border-transparent">
+  <nav class="container-x flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <a href={url('')} class="group flex items-center gap-2.5 font-semibold tracking-tight" aria-label={`${site.shortName}, home`}>
+      <span class="grid h-8 w-8 place-items-center rounded-lg border border-line-strong font-mono text-[0.8rem] text-accent-ink transition group-hover:border-accent">VC</span>
+      <span class="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">{site.shortName}</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 lg:flex">
+      {links.map((l) => (
+        <li>
+          <a href={href(l.id)} data-nav={l.id} class="nav-link rounded-md px-2.5 py-2 xl:px-3 text-sm text-muted transition hover:text-ink">{l.label}</a>
+        </li>
+      ))}
+      <li>
+        <a href={url('dashboard')} aria-current={onDashboard ? 'page' : undefined} class:list={['nav-link flex items-center gap-1.5 rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onDashboard ? 'text-accent-ink' : 'text-muted']}>
+          <Icon name="dashboard" size={15} /> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href={url('cv')} aria-current={onCv ? 'page' : undefined} class:list={['nav-link rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onCv ? 'text-accent-ink' : 'text-muted']}>CV</a>
+      </li>
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <button id="theme-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:border-accent hover:text-ink" aria-label="Switch to light theme">
+        <span class="theme-icon-dark"><Icon name="sun" /></span>
+        <span class="theme-icon-light hidden"><Icon name="moon" /></span>
+      </button>
+      <a href={url(site.cv)} download class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="download" size={15} /> CV</a>
+      <button id="menu-btn" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-line bg-elev/95 backdrop-blur-xl lg:hidden">
+    <ul class="container-x grid gap-1 py-4">
+      {links.map((l) => (
+        <li><a href={href(l.id)} class="mobile-link block rounded-lg px-3 py-3 text-ink hover:bg-surface-2">{l.label}</a></li>
+      ))}
+      <li><a href={url('dashboard')} class="mobile-link block rounded-lg px-3 py-3 text-ink hover:bg-surface-2">Dashboard</a></li>
+      <li><a href={url('cv')} class="mobile-link block rounded-lg px-3 py-3 text-ink hover:bg-surface-2">CV</a></li>
+      <li class="pt-2"><a href={url(site.cv)} download class="btn btn-primary w-full"><Icon name="download" size={16} /> Download CV</a></li>
+    </ul>
+  </div>
+  <div class="scroll-meter" aria-hidden="true"><i id="scroll-meter"></i></div>
+</header>
+
+<style>
+  :global([data-theme='light']) .theme-icon-dark { display: none; }
+  :global([data-theme='light']) .theme-icon-light { display: inline; }
+  .nav-link.is-active { color: var(--accent-ink); background: var(--accent-soft); }
+  #site-nav.scrolled {
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    border-color: var(--line);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+</style>
+
+<script>
+  const nav = document.getElementById('site-nav')!;
+  const meter = document.getElementById('scroll-meter')!;
+  let ticking = false;
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      meter.style.setProperty('--p', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+      ticking = false;
+    });
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // theme toggle
+  const btn = document.getElementById('theme-toggle')!;
+  const sync = () => {
+    const t = document.documentElement.dataset.theme;
+    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#07090c' : '#f6f8fa');
+  };
+  sync();
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    sync();
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+
+  // mobile menu
+  const menuBtn = document.getElementById('menu-btn')!;
+  const menu = document.getElementById('mobile-menu')!;
+  const setOpen = (open: boolean) => {
+    menu.classList.toggle('hidden', !open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  menuBtn.addEventListener('click', () => setOpen(menu.classList.contains('hidden')));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.classList.contains('hidden')) return;
+    setOpen(false);
+    menuBtn.focus();
+  });
+
+  // active-section highlighting
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const sections = links.map((l) => document.getElementById(l.dataset.nav!)).filter(Boolean) as HTMLElement[];
+  if (sections.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((l) => {
+            const on = l.dataset.nav === e.target.id;
+            l.classList.toggle('is-active', on);
+            if (on) l.setAttribute('aria-current', 'true');
+            else l.removeAttribute('aria-current');
+          });
+        }
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    sections.forEach((s) => spy.observe(s));
+  }
+</script>

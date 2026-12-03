@@ -1,0 +1,158 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/content';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** nav links point to "#id" on the home page, "/#id" elsewhere */
+  home?: boolean;
+}
+const { title, description = site.description, home = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.tabTitle;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(url('og.png'), Astro.site);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.title,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
+  alumniOf: 'Federal University of Technology Owerri',
+  sameAs: [site.github, site.linkedin, site.orcid],
+  url: new URL(url(''), Astro.site).href,
+};
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#07090c" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- theme before paint (dark default, visitor choice saved) -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        // fail open: module scripts have run by the load event, so if the
+        // reveal script still hasn't started then, it failed; show everything
+        addEventListener('load', function () { if (!window.__revealReady) d.classList.remove('js'); });
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        d.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <div id="site-bg" class="site-bg" aria-hidden="true"><div class="bg-lines"></div><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i></div>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] btn btn-primary">Skip to content</a>
+    <Nav home={home} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Reveal on scroll
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      (window as any).__revealReady = true;
+      // Background: glows drift with scroll, grid scrolls slower than the page,
+      // and the glow colours follow the section in view.
+      const bg = document.getElementById('site-bg')!;
+      let bgTick = false;
+      const moveBg = () => {
+        bgTick = false;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bg.style.setProperty('--p', (max > 0 ? scrollY / max : 0).toFixed(4));
+        bg.style.setProperty('--gy', `${-((scrollY * 0.12) % 64).toFixed(1)}px`);
+      };
+      addEventListener('scroll', () => { if (!bgTick) { bgTick = true; requestAnimationFrame(moveBg); } }, { passive: true });
+      moveBg();
+      const tones: Record<string, string> = {
+        top: 'default', system: 'teal', about: 'violet', skills: 'violet', projects: 'teal', 'dashboard-teaser': 'amber',
+        'fault-lab': 'rose', research: 'violet', experience: 'amber', certificates: 'amber', services: 'teal', contact: 'default',
+      };
+      const toneIo = new IntersectionObserver(
+        (entries) => { for (const e of entries) if (e.isIntersecting) bg.dataset.tone = tones[e.target.id] ?? 'default'; },
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      document.querySelectorAll('main section[id]').forEach((s) => toneIo.observe(s));
+
+      // keyboard focus reveals a block at once
+      document.addEventListener('focusin', (ev) => (ev.target as Element | null)?.closest?.('[data-reveal]')?.classList.add('is-in'));
+
+      // Cursor spotlight + gentle 3D tilt on cards (mouse/pen only)
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let tilted: HTMLElement | null = null;
+      document.addEventListener('pointermove', (ev) => {
+        const target = ev.target as Element | null;
+        const card = target?.closest?.('.spotlight') as HTMLElement | null;
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+          card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+        }
+        if (reduce || ev.pointerType === 'touch') return;
+        // 3D charts you drag (data-no-tilt) keep their card still
+        const t = (target?.closest?.('[data-no-tilt]') ? null : target?.closest?.('.tilt')) as HTMLElement | null;
+        if (tilted && tilted !== t) { tilted.style.removeProperty('--rx'); tilted.style.removeProperty('--ry'); }
+        tilted = t;
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        const max = Number(t.dataset.tilt ?? 5);
+        t.style.setProperty('--ry', `${((ev.clientX - r.left) / r.width - 0.5) * max * 2}deg`);
+        t.style.setProperty('--rx', `${-((ev.clientY - r.top) / r.height - 0.5) * max * 2}deg`);
+      });
+      document.addEventListener('pointerleave', () => { tilted?.style.removeProperty('--rx'); tilted?.style.removeProperty('--ry'); });
+
+      // Magnetic primary buttons: drift a few px towards the cursor (fine pointers only)
+      if (!reduce && matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll<HTMLElement>('.btn-primary, [data-magnetic]').forEach((b) => {
+          b.classList.add('magnetic');
+          b.addEventListener('pointermove', (ev) => {
+            const r = b.getBoundingClientRect();
+            b.style.setProperty('--tx', `${(ev.clientX - r.left - r.width / 2) * 0.22}px`);
+            b.style.setProperty('--ty', `${(ev.clientY - r.top - r.height / 2) * 0.32}px`);
+          });
+          b.addEventListener('pointerleave', () => { b.style.removeProperty('--tx'); b.style.removeProperty('--ty'); });
+        });
+      }
+    </script>
+  </body>
+</html>

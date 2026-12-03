@@ -1,0 +1,43 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../data/content';
+import { getGitHubStats } from '../lib/github';
+
+const gh = await getGitHubStats();
+const areas = [...new Set(projects.flatMap((p) => p.areas))];
+---
+<section id="projects" class="py-20 sm:py-28">
+  <div class="container-x">
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
+      <div class="max-w-2xl">
+        <p class="eyebrow">03 · Projects</p>
+        <h2 class="section-title mt-3">Selected research projects.</h2>
+        <p class="mt-4 text-muted">Built on equipment sensor logs, survey data and simulation. Each project has a case study with an interactive dashboard of its actual results.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Filter projects by area" id="project-filter">
+        <button type="button" data-area="all" aria-pressed="true">All</button>
+        {areas.map((a) => <button type="button" data-area={a} aria-pressed="false">{a}</button>)}
+      </div>
+    </div>
+
+    <div id="project-grid" class="mt-12 grid gap-6 md:grid-cols-2">
+      {projects.map((p, i) => <ProjectCard project={p} repo={p.repo ? gh.repos[p.repo] : undefined} index={i} />)}
+    </div>
+    <p id="project-count" class="mt-6 font-mono text-xs text-faint" aria-live="polite">{projects.length} projects</p>
+  </div>
+</section>
+
+<script>
+  import { flipFilter } from '../scripts/flip';
+  const grid = document.getElementById('project-grid')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('#project-filter button')];
+  const count = document.getElementById('project-count')!;
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const area = b.dataset.area!;
+      const shown = flipFilter(grid, '.project-card', (el) => area === 'all' || el.dataset.areas!.split('|').includes(area));
+      count.textContent = `${shown} project${shown === 1 ? '' : 's'}${area === 'all' ? '' : ` in ${area}`}`;
+    }),
+  );
+</script>

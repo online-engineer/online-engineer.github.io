@@ -1,0 +1,198 @@
+---
+import Panel from './Panel.astro';
+import SourceNote from './SourceNote.astro';
+import data from '../../data/dashboards/ann-mpc-cold-storage.json';
+
+const k = data.kpis;
+const kpis = [
+  { label: 'Simulated hours', value: String(k.simulated_hours) },
+  { label: 'Scenarios', value: String(k.scenarios) },
+  { label: 'Refrigerant', value: k.refrigerant },
+  { label: 'Setpoint', value: `${k.setpoint_degC} °C` },
+];
+const controllers = data.scenarios.filter((s) => s !== 'Baseline');
+// dial ranges are fixed display ranges (labelled on each dial), not data
+const gauges = [
+  { id: 'temp', lo: 0, hi: 1.5, better: 'low' },
+  { id: 'power', lo: 4.5, hi: 5.5, better: 'low' },
+  { id: 'cop', lo: 1.0, hi: 1.4, better: 'high' },
+];
+---
+<div class="space-y-5">
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {kpis.map((x) => <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
+  </dl>
+
+  <SourceNote source={data.source} links={[{ label: 'Preprint', href: data.links.preprint }, { label: 'Code on GitHub', href: data.links.github }]} />
+
+  <Panel title="Controller vs thermostat" subtitle="Pick a controller scenario to compare it with the baseline thermostat over 168 simulated hours.">
+    <div slot="controls" class="seg max-w-full" id="am-scn" role="group" aria-label="Controller scenario">
+      {controllers.map((s, i) => <button type="button" data-value={s} aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>)}
+    </div>
+    <div class="grid gap-3 sm:grid-cols-3" id="am-deltas" aria-live="polite">
+      {gauges.map((g) => (
+        <div class="rounded-xl bg-surface-2 p-4" data-delta={g.id} data-lo={g.lo} data-hi={g.hi}>
+          <p class="text-xs text-muted" data-k="label"></p>
+          <svg viewBox="0 0 120 72" class="mx-auto mt-2 w-full max-w-[13rem]" aria-hidden="true">
+            <path d="M10,62 A50,50 0 0 1 110,62" fill="none" stroke="var(--line-strong)" stroke-width="7" stroke-linecap="round" />
+            <path d="M10,62 A50,50 0 0 1 110,62" fill="none" stroke={g.better === 'low' ? 'url(#g-low)' : 'url(#g-high)'} stroke-width="7" stroke-linecap="round" opacity="0.55" />
+            {Array.from({ length: 11 }, (_, i) => <line x1="60" y1="17" x2="60" y2={i % 5 === 0 ? 23 : 20} stroke="var(--faint)" stroke-width="1" transform={`rotate(${-90 + i * 18} 60 62)`} />)}
+            <line x1="60" y1="62" x2="60" y2="22" stroke="var(--s5)" stroke-width="2" stroke-dasharray="3 2" class="needle" data-k="ghost" />
+            <line x1="60" y1="62" x2="60" y2="18" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" class="needle" data-k="needle" />
+            <circle cx="60" cy="62" r="5" fill="var(--bg-elev)" stroke="var(--accent)" stroke-width="2" />
+            <text x="8" y="72" class="gauge-t">{g.lo}</text><text x="112" y="72" text-anchor="end" class="gauge-t">{g.hi}</text>
+          </svg>
+          <p class="mt-1 flex items-baseline justify-center gap-2"><span class="font-mono text-2xl font-semibold" data-k="value"></span><span class="font-mono text-sm text-accent-ink" data-k="delta"></span></p>
+          <p class="mt-1 text-center font-mono text-xs text-faint" data-k="base"></p>
+        </div>
+      ))}
+      <svg width="0" height="0" class="absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-low"><stop offset="0" stop-color="#34d399" /><stop offset="0.5" stop-color="var(--s2)" /><stop offset="1" stop-color="var(--s4)" /></linearGradient>
+          <linearGradient id="g-high"><stop offset="0" stop-color="var(--s4)" /><stop offset="0.5" stop-color="var(--s2)" /><stop offset="1" stop-color="#34d399" /></linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <p class="click-hint mt-3">Solid needle = selected controller · dashed = thermostat · ▸ click any bar below to switch scenario</p>
+    <div class="mt-6 grid gap-5 md:grid-cols-3">
+      <div><p class="mb-2 text-xs text-muted">Mean temperature error (°C)</p><div class="relative h-56"><canvas id="am-temp" role="img" aria-label="Mean temperature error by scenario."></canvas></div></div>
+      <div><p class="mb-2 text-xs text-muted">Average compressor power (kW)</p><div class="relative h-56"><canvas id="am-power" role="img" aria-label="Average compressor power by scenario."></canvas></div></div>
+      <div><p class="mb-2 text-xs text-muted">Average coefficient of performance (COP, higher is better)</p><div class="relative h-56"><canvas id="am-cop" role="img" aria-label="Average coefficient of performance by scenario."></canvas></div></div>
+    </div>
+  </Panel>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <Panel title="Alarm durations" subtitle="Hours spent in warning, critical and protective states, per scenario.">
+      <div class="relative h-72"><canvas id="am-alarms" role="img" aria-label="Stacked bar chart of alarm durations by scenario."></canvas></div>
+    </Panel>
+    <Panel title="Improvement vs thermostat (%)" subtitle="Positive = better than baseline. Power change is shown as a reduction.">
+      <div class="relative h-72"><canvas id="am-impr" role="img" aria-label="Grouped bar chart of improvement percentages for each controller scenario."></canvas></div>
+    </Panel>
+  </div>
+</div>
+
+<style>
+  .needle { transform-origin: 60px 62px; transform: rotate(-90deg); transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .gauge-t { font: 500 8px var(--font-mono); fill: var(--faint); }
+  @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
+</style>
+
+<script type="application/json" id="am-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { makeChart, segmented, series, alpha, readData } from '../../scripts/charts';
+  type D = typeof import('../../data/dashboards/ann-mpc-cold-storage.json');
+  const d = readData<D>('am-data');
+  const M = (name: string) => d.metrics.find((m) => m.metric.startsWith(name)) as Record<string, any>;
+  const scen = d.scenarios;
+  let selected = scen[1];
+
+  const short: Record<string, string | string[]> = { Baseline: 'Thermostat', 'Healthy MPC': 'Healthy', 'Degraded MPC': 'Degraded', 'Maintenance-Aware MPC': ['Maint.-', 'aware'] };
+  /** yMin = undefined → axis from zero; otherwise a labelled truncated axis */
+  const metricChart = (id: string, name: string, digits: number, yMin?: number) => {
+    const cfg = () => {
+      const [s1, , , , s5] = series();
+      const row = M(name);
+      return {
+        type: 'bar' as const,
+        data: {
+          labels: scen.map((s) => short[s] ?? s),
+          datasets: [{
+            label: name,
+            data: scen.map((s) => row[s]),
+            backgroundColor: scen.map((s) => (s === selected ? s1 : s === 'Baseline' ? alpha(s5, 0.7) : alpha(s1, 0.22))),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          maintainAspectRatio: false,
+          onClick: (_e: any, els: any[]) => { if (els.length) choose(scen[els[0].index]); },
+          onHover: (e: any, els: any[]) => { (e.native?.target as HTMLElement).style.cursor = els.length && scen[els[0].index] !== 'Baseline' ? 'pointer' : 'default'; },
+          scales: { y: yMin === undefined ? { beginAtZero: true } : { min: yMin, title: { display: true, text: `axis starts at ${yMin}` } }, x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } } },
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c: any) => ` ${c.parsed.y.toFixed(digits)}` } } },
+        },
+      };
+    };
+    const ch = makeChart(document.getElementById(id) as HTMLCanvasElement, cfg as any);
+    return () => ch.update(cfg as any);
+  };
+  const updaters = [
+    metricChart('am-temp', 'Mean Temperature Error', 3),
+    metricChart('am-power', 'Average Compressor Power', 3, 4.5),
+    metricChart('am-cop', 'Average COP', 3, 1),
+  ];
+
+  // Temperature "improvement" is a reduction in error; power change is signed; COP improvement is an increase.
+  const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v)}%`;
+  const deltas = {
+    temp: { label: 'Mean temperature error', m: 'Mean Temperature Error', unit: '°C', pct: 'Temperature Improvement', fmt: (v: number) => signed(-v) },
+    power: { label: 'Average compressor power', m: 'Average Compressor Power', unit: 'kW', pct: 'Power Change', fmt: signed },
+    cop: { label: 'Average COP', m: 'Average COP', unit: '', pct: 'COP Improvement', fmt: signed },
+  } as const;
+  const renderDeltas = () => {
+    for (const [id, x] of Object.entries(deltas)) {
+      const el = document.querySelector(`[data-delta="${id}"]`)!;
+      const row = M(x.m);
+      const pct = M(x.pct)[selected];
+      el.querySelector('[data-k="label"]')!.textContent = `${x.label} · ${selected}`;
+      el.querySelector('[data-k="value"]')!.textContent = `${row[selected]} ${x.unit}`.trim();
+      el.querySelector('[data-k="delta"]')!.textContent = x.fmt(pct);
+      el.querySelector('[data-k="base"]')!.textContent = `thermostat: ${row.Baseline} ${x.unit}`.trim();
+      // swing the dial needles
+      if (!gaugesSeen) continue;
+      const lo = Number((el as HTMLElement).dataset.lo), hi = Number((el as HTMLElement).dataset.hi);
+      const ang = (v: number) => -90 + Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 180;
+      (el.querySelector('[data-k="needle"]') as SVGElement).style.transform = `rotate(${ang(row[selected])}deg)`;
+      (el.querySelector('[data-k="ghost"]') as SVGElement).style.transform = `rotate(${ang(row.Baseline)}deg)`;
+    }
+  };
+  let gaugesSeen = false;
+  renderDeltas();
+  const gio = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    gio.disconnect();
+    setTimeout(() => { gaugesSeen = true; renderDeltas(); }, 150);
+  }, { threshold: 0.4 });
+  gio.observe(document.getElementById('am-deltas')!);
+  const scnButtons = [...document.querySelectorAll<HTMLButtonElement>('#am-scn button')];
+  const choose = (v: string) => {
+    if (v === 'Baseline' || !scen.includes(v)) return;
+    selected = v;
+    scnButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === v)));
+    renderDeltas();
+    updaters.forEach((u) => u());
+  };
+  segmented(document.getElementById('am-scn'), choose);
+
+  makeChart(document.getElementById('am-alarms') as HTMLCanvasElement, () => {
+    const [, s2, , s4, s3] = series();
+    const rows = [['Warning Duration', s2], ['Critical Duration', s4], ['Protective Duration', s3]] as const;
+    return {
+      type: 'bar',
+      data: { labels: scen, datasets: rows.map(([n, c]) => ({ label: n.replace(' Duration', ''), data: scen.map((s) => M(n)[s]), backgroundColor: alpha(c, 0.8), borderRadius: 4 })) },
+      options: {
+        maintainAspectRatio: false,
+        scales: { x: { stacked: true, ticks: { autoSkip: false, maxRotation: 0, font: { size: 10 }, callback: function (this: any, v: any) { return String(this.getLabelForValue(v)).replace(' MPC', '').split(' '); } } }, y: { stacked: true, title: { display: true, text: 'Hours' } } },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${c.parsed.y} h` } } },
+      },
+    } as any;
+  });
+
+  makeChart(document.getElementById('am-impr') as HTMLCanvasElement, () => {
+    const col = series();
+    const ctrl = scen.filter((s) => s !== 'Baseline');
+    const rows = [['Temperature Improvement', 'Temperature error ↓'], ['Power Change', 'Compressor power ↓'], ['COP Improvement', 'COP ↑']] as const;
+    return {
+      type: 'bar',
+      data: {
+        labels: rows.map((r) => r[1]),
+        datasets: ctrl.map((s, i) => ({ label: s, data: rows.map(([n]) => (n === 'Power Change' ? -M(n)[s] : M(n)[s])), backgroundColor: alpha(col[i], 0.8), borderRadius: 6 })),
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: { y: { type: 'linear', beginAtZero: true, title: { display: true, text: '% better than thermostat' } }, x: { ticks: { maxRotation: 0, autoSkip: false } } },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${c.parsed.y}%` } } },
+      },
+    } as any;
+  });
+</script>

@@ -1,0 +1,354 @@
+---
+import Panel from './Panel.astro';
+import SourceNote from './SourceNote.astro';
+import data from '../../data/dashboards/freezer-fault-detection.json';
+
+const k = data.kpis;
+const kpis = [
+  { label: 'Freezers', value: String(k.freezers) },
+  { label: 'Years of logs', value: k.years_of_data },
+  { label: 'Minute records (cleaned)', value: k.minute_records_after_cleaning.toLocaleString('en-US') },
+  { label: 'Primary faults', value: String(k.primary_faults) },
+  { label: 'Early-warning faults evaluable', value: String(k.evaluable_early_warning_faults) },
+  { label: 'Forecast horizon', value: `${k.forecast_horizon_minutes} min` },
+];
+const overall = data.refit_vs_static_degC.overall;
+const variants = Object.keys(data.sensitivity_added_mean_rank).filter((v) => v !== 'baseline');
+const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_alerted - a.faults_alerted);
+---
+<div class="space-y-5">
+  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    {kpis.map((x) => (
+      <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>
+    ))}
+  </dl>
+
+  <SourceNote source={data.source} links={[{ label: 'GitHub', href: data.links.github }, { label: 'Code & results DOI', href: data.links.doi }]} />
+
+  <Panel title="Forecast error by months since training" subtitle="Forecast error is the root mean squared error (RMSE) in °C, summarised as the median across freezers. Lower is better. XGBoost fitted once goes stale; refitting every 91 days holds the error down. Click legend items to hide a series.">
+    <div class="relative h-72 sm:h-80"><canvas id="fz-age" aria-label="Line chart: forecast error by months since training for XGBoost fitted once, refitted every 91 days, and the no-change baseline." role="img"></canvas></div>
+    <div class="mt-5 rounded-xl border border-line bg-surface-2/60 p-4">
+      <label for="fz-age-range" class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <span class="font-medium">Age the model <span class="text-muted">— drag to move through time</span></span>
+        <span class="font-mono text-accent-ink" id="fz-age-label">3–6 months</span>
+      </label>
+      <input id="fz-age-range" type="range" class="range mt-3" min="0" max={data.refit_vs_static_degC.by_months_since_training.length - 1} step="1" value="0" />
+      <dl class="mt-4 grid gap-3 sm:grid-cols-4" aria-live="polite">
+        <div><dt class="text-xs text-muted">Fitted once</dt><dd class="font-mono text-xl font-semibold text-[var(--s2)]" id="fz-a-fo">—</dd></div>
+        <div><dt class="text-xs text-muted">Refitted / 91 days</dt><dd class="font-mono text-xl font-semibold text-accent-ink" id="fz-a-rf">—</dd></div>
+        <div><dt class="text-xs text-muted">No change</dt><dd class="font-mono text-xl font-semibold" id="fz-a-nc">—</dd></div>
+        <div><dt class="text-xs text-muted">Refitting cuts error by</dt><dd class="font-mono text-xl font-semibold" id="fz-a-cut">—</dd></div>
+      </dl>
+    </div>
+    <dl class="mt-5 grid gap-3 sm:grid-cols-3">
+      {Object.entries(overall).map(([name, v]) => (
+        <div class="rounded-xl bg-surface-2 p-4"><dt class="text-xs text-muted">{name} · overall</dt><dd class="mt-1 font-mono text-xl font-semibold">{v.toFixed(3)} °C</dd></div>
+      ))}
+    </dl>
+  </Panel>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <Panel title="Which signal warns of faults?" subtitle="Mean rank of each detector’s score before faults. 0.5 = chance; higher = better warning.">
+      <div slot="controls" class="seg max-w-full" id="fz-window" role="group" aria-label="Warning window">
+        <button type="button" data-value="planned" aria-pressed="true">Before the visit</button>
+        <button type="button" data-value="added" aria-pressed="false">Before first warm day</button>
+      </div>
+      <div class="relative h-80"><canvas id="fz-rank" role="img" aria-label="Bar chart of detector mean ranks against the 0.5 chance line."></canvas></div>
+      <p class="mt-3 text-xs text-faint" id="fz-rank-note">30 days before the service visit (planned analysis).</p>
+      <div id="fz-det" class="mt-4 rounded-xl border border-line bg-surface-2/60 p-4" aria-live="polite">
+        <p class="click-hint">▸ Click a bar to inspect a detector</p>
+      </div>
+    </Panel>
+
+    <Panel title="Robustness of the early-warning ranks" subtitle="Mean rank before the first warm day under each sensitivity variant (bars) vs the baseline analysis (outline).">
+      <select slot="controls" id="fz-variant" class="input shrink-0" aria-label="Sensitivity variant">
+        {variants.map((v) => <option value={v}>{v}</option>)}
+      </select>
+      <div class="relative h-80"><canvas id="fz-sens" role="img" aria-label="Bar chart of detector mean ranks under the selected sensitivity variant."></canvas></div>
+    </Panel>
+  </div>
+
+  <Panel title="Sensitivity skyline (3D)" subtitle="Every variant × detector at once (mean rank before the first warm day). Bars that rise through the rose plane beat chance (0.5); teal = above chance, rose = below. Click a bar or a table row to load that variant into the chart above.">
+    <div class="relative h-[17rem] sm:h-[28rem]">
+      <canvas id="fz-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart of mean rank for every sensitivity variant and detector, with a plane at 0.5 (chance). The same values are in the table below."></canvas>
+    </div>
+    <p class="click-hint mt-2">▸ Drag to turn · hover for values · click a bar to load its variant · double-click to reset the view</p>
+    <div class="mt-5 overflow-x-auto">
+      <table class="w-full min-w-[34rem] border-separate border-spacing-1 text-center font-mono text-xs" id="fz-heat">
+        <thead><tr><th class="text-left font-normal text-muted">Variant</th>{Object.keys(data.sensitivity_added_mean_rank.baseline).map((k) => <th class="font-normal text-muted">{k}</th>)}</tr></thead>
+        <tbody>
+          {Object.entries(data.sensitivity_added_mean_rank).map(([v, row]) => (
+            <tr class="heat-row cursor-pointer" data-variant={v} tabindex={v === 'baseline' ? -1 : 0} aria-label={v === 'baseline' ? undefined : `Show variant ${v} in the chart`}>
+              <th class="whitespace-nowrap py-1 pr-2 text-left font-normal text-muted">{v}</th>
+              {Object.values(row).map((x: number) => {
+                const d = x - 0.5;
+                const a = Math.min(0.45, Math.abs(d) * 1.8 + 0.05);
+                const bg = d >= 0 ? `rgb(46 230 214 / ${a})` : `rgb(251 113 133 / ${a})`;
+                return <td class="heat-cell rounded-md px-2 py-2 tabular-nums" style={`background:${bg}`} title={`${v} · ${x.toFixed(3)}`}>{x.toFixed(2)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <div class="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+    <Panel title="Static model error" subtitle="Median forecast error over freezers for models fitted once (°C).">
+      <div class="relative h-72"><canvas id="fz-static" role="img" aria-label="Bar chart of median forecast error for six static models."></canvas></div>
+    </Panel>
+    <Panel title="Alerts before the first warm day" subtitle={`Of ${data.alerts_added_analysis.of_faults} faults. Alert = day whose running mean exceeds the 95th percentile of the freezer’s earlier ordinary-window scores (descriptive).`}>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="font-mono text-xs text-muted"><tr class="border-b border-line"><th class="py-2 pr-3 font-normal">Detector</th><th class="py-2 pr-3 font-normal">Faults alerted</th><th class="py-2 pr-3 font-normal">Median lead (days)</th><th class="py-2 font-normal">Alert days / freezer-year</th></tr></thead>
+          <tbody>
+            {alerts.map((r) => (
+              <tr class="border-b border-line/60">
+                <td class="py-2 pr-3 font-mono">{r.detector}</td>
+                <td class="py-2 pr-3">
+                  <div class="flex items-center gap-2">
+                    <span class="h-1.5 rounded-full bg-accent" style={`width:${(r.faults_alerted / data.alerts_added_analysis.of_faults) * 100}px`}></span>
+                    {r.faults_alerted}
+                  </div>
+                </td>
+                <td class="py-2 pr-3">{r.median_lead_days ?? '—'}</td>
+                <td class="py-2">{r.alert_days_per_freezer_year}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  </div>
+</div>
+
+<style>
+  :global(#fz-heat .heat-row:not([data-variant='baseline']):hover td),
+  :global(#fz-heat .heat-row:focus-visible td) { outline: 1px solid var(--line-strong); }
+  :global(#fz-heat .heat-row.is-sel th) { color: var(--accent-ink); }
+  :global(#fz-heat .heat-row.is-sel td) { outline: 2px solid var(--accent); }
+  :global(#fz-heat .heat-row[data-variant='baseline'] th) { color: var(--text); }
+  :global(#fz-heat .heat-row[data-variant='baseline']) { cursor: default; }
+</style>
+
+<script type="application/json" id="fz-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { makeChart, segmented, series, css, alpha, readData } from '../../scripts/charts';
+  import { mountBars3D } from '../../scripts/bars3d';
+  type D = typeof import('../../data/dashboards/freezer-fault-detection.json');
+  const d = readData<D>('fz-data');
+
+  // 1. error by months since training, with an "age the model" slider
+  const rows = d.refit_vs_static_degC.by_months_since_training;
+  let age = 0;
+  const ageCfg = () => {
+    const [s1, s2, , , s5] = series();
+    const ds = (label: string, key: 'fitted_once' | 'refitted' | 'no_change', color: string, dash: number[] = []) => ({
+      label, data: rows.map((r) => r[key]), borderColor: color, backgroundColor: color,
+      borderDash: dash, borderWidth: 2.5, tension: 0.25,
+      pointRadius: rows.map((_, i) => (i === age ? 8 : 3)),
+      pointHoverRadius: 8,
+      pointBorderWidth: rows.map((_, i) => (i === age ? 3 : 1)),
+      pointBorderColor: rows.map((_, i) => (i === age ? css('--bg-elev') : color)),
+    });
+    return {
+      type: 'line',
+      data: {
+        labels: rows.map((r) => r.months),
+        datasets: [
+          ds('XGBoost fitted once', 'fitted_once', s2),
+          ds('XGBoost refitted every 91 days', 'refitted', s1),
+          ds('No change (baseline)', 'no_change', s5, [6, 5]),
+        ],
+      },
+      options: {
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: { min: 0, max: 1.2, title: { display: true, text: 'Median RMSE (°C)' } },
+          x: { title: { display: true, text: 'Months since the training period ended' } },
+        },
+        onClick: (_e: any, els: any[]) => { if (els.length) setAge(els[0].index); },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${(c.parsed.y as number).toFixed(3)} °C` } } },
+      },
+    };
+  };
+  const ageChart = makeChart(document.getElementById('fz-age') as HTMLCanvasElement, ageCfg as any);
+  const range = document.getElementById('fz-age-range') as HTMLInputElement;
+  const setAge = (i: number) => {
+    age = i;
+    range.value = String(i);
+    range.style.setProperty('--fill', `${(i / (rows.length - 1)) * 100}%`);
+    const r = rows[i];
+    document.getElementById('fz-age-label')!.textContent = `${r.months} months`;
+    document.getElementById('fz-a-fo')!.textContent = `${r.fitted_once.toFixed(3)} °C`;
+    document.getElementById('fz-a-rf')!.textContent = `${r.refitted.toFixed(3)} °C`;
+    document.getElementById('fz-a-nc')!.textContent = `${r.no_change.toFixed(3)} °C`;
+    document.getElementById('fz-a-cut')!.textContent = `${Math.round((1 - r.refitted / r.fitted_once) * 100)}%`;
+    ageChart.update(ageCfg as any);
+  };
+  range.addEventListener('input', () => setAge(Number(range.value)));
+  setAge(0);
+
+  // 2. detector ranks with planned / added toggle and 0.5 chance line; click a bar for details
+  const dets = d.detector_mean_rank.detectors;
+  const alertRows = d.alerts_added_analysis.rows;
+  let win: 'planned' | 'added' = 'planned';
+  let picked = -1;
+  const detBox = document.getElementById('fz-det')!;
+  const pFmt = (p: number) => (p < 0.001 ? '< 0.001' : p.toFixed(3));
+  const showDet = (i: number) => {
+    picked = i;
+    const x = dets[i];
+    const al = alertRows.find((r) => r.detector === x.detector); // exact code match only
+    const cell = (k: 'planned' | 'added', label: string) => {
+      const r = x[k];
+      const sig = r.p_vs_chance < 0.05;
+      return `<div class="rounded-lg bg-surface p-3 ${k === win ? 'ring-1 ring-accent' : ''}">
+        <p class="text-xs text-muted">${label}</p>
+        <p class="mt-1 font-mono text-lg font-semibold">${r.mean_rank.toFixed(3)}</p>
+        <p class="mt-1 font-mono text-[0.7rem] ${sig ? 'text-accent-ink' : 'text-faint'}">p ${pFmt(r.p_vs_chance)} · ${sig ? 'beats chance' : 'not significant'} · ${r.faults} faults</p>
+      </div>`;
+    };
+    detBox.innerHTML = `
+      <div class="flex items-center justify-between gap-2"><p class="font-semibold">${x.label}</p><button type="button" class="click-hint hover:text-ink" data-close>clear ✕</button></div>
+      <div class="mt-3 grid gap-2 sm:grid-cols-2">${cell('planned', 'Before the visit')}${cell('added', 'Before first warm day')}</div>
+      ${al ? `<p class="mt-3 text-xs text-muted">Alert rule: caught <b class="text-ink">${al.faults_alerted} of ${d.alerts_added_analysis.of_faults}</b> faults${al.median_lead_days != null ? `, median lead <b class="text-ink">${al.median_lead_days} days</b>` : ''}, ${al.alert_days_per_freezer_year} alert days per freezer-year.</p>` : ''}`;
+    detBox.querySelector('[data-close]')!.addEventListener('click', () => { picked = -1; detBox.innerHTML = '<p class="click-hint">▸ Click a bar to inspect a detector</p>'; rank.update(rankCfg as any); });
+    rank.update(rankCfg as any);
+  };
+  const rankCfg = () => {
+    const [s1, , , , s5] = series();
+    const vals = dets.map((x) => x[win].mean_rank);
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: dets.map((x) => x.label),
+        datasets: [
+          {
+            type: 'bar' as const,
+            label: 'Mean rank',
+            data: vals,
+            backgroundColor: vals.map((v, i) => (v > 0.5 ? alpha(s1, picked === -1 || picked === i ? 0.8 : 0.3) : alpha(s5, picked === i ? 0.8 : 0.45))),
+            borderColor: vals.map((v, i) => (picked === i ? css('--text') : v > 0.5 ? s1 : s5)),
+            borderWidth: vals.map((_, i) => (picked === i ? 2 : 1)),
+            borderRadius: 6,
+          },
+          {
+            type: 'line' as const,
+            label: 'Chance (0.5)',
+            data: dets.map(() => 0.5),
+            borderColor: css('--s4'),
+            borderDash: [5, 4],
+            borderWidth: 1.5,
+            pointRadius: 0,
+          },
+        ],
+      },
+      options: {
+        indexAxis: 'y' as const,
+        maintainAspectRatio: false,
+        onClick: (_e: any, els: any[]) => { const el = els.find((x: any) => x.datasetIndex === 0); if (el) showDet(el.index); },
+        onHover: (e: any, els: any[]) => { (e.native?.target as HTMLElement).style.cursor = els.length ? 'pointer' : 'default'; },
+        scales: { x: { min: 0, max: 1, title: { display: true, text: 'Mean rank' } }, y: { ticks: { autoSkip: false } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            filter: (c: any) => c.datasetIndex === 0,
+            callbacks: {
+              label: (c: any) => {
+                const r = dets[c.dataIndex][win];
+                return [` Mean rank: ${r.mean_rank.toFixed(3)}`, ` p vs chance: ${r.p_vs_chance < 0.001 ? '< 0.001' : r.p_vs_chance.toFixed(4)}`, ` Faults: ${r.faults}`];
+              },
+            },
+          },
+        },
+      },
+    };
+  };
+  const rank = makeChart(document.getElementById('fz-rank') as HTMLCanvasElement, rankCfg as any);
+  const note = document.getElementById('fz-rank-note')!;
+  segmented(document.getElementById('fz-window'), (v) => {
+    win = v as typeof win;
+    note.textContent = win === 'planned'
+      ? '30 days before the service visit (planned analysis).'
+      : '30 days before the first warm day (added early-warning analysis).';
+    if (picked >= 0) showDet(picked);
+    else rank.update(rankCfg as any);
+  });
+
+  // 3. sensitivity variants
+  const sens = d.sensitivity_added_mean_rank as Record<string, Record<string, number>>;
+  let variant = Object.keys(sens).filter((v) => v !== 'baseline')[0];
+  const sensRows = Object.keys(sens), sensCols = Object.keys(sens.baseline);
+  const sky = mountBars3D(document.getElementById('fz-3d') as HTMLCanvasElement, {
+    rows: sensRows,
+    cols: sensCols,
+    values: sensRows.map((r) => sensCols.map((c) => sens[r][c])),
+    min: 0,
+    max: 0.8,
+    plane: { value: 0.5, label: '0.5 = chance' },
+    format: (v) => `mean rank ${v.toFixed(3)}`,
+    color: (_r, _c, v) => (v >= 0.5 ? css('--s1') : css('--s4')),
+    onPick: (r) => { if (sensRows[r] !== 'baseline') setVariant(sensRows[r]); },
+  });
+  const sensCfg = () => {
+    const [s1, , s3] = series();
+    const keys = Object.keys(sens.baseline);
+    return {
+      type: 'bar' as const,
+      data: {
+        labels: keys,
+        datasets: [
+          { type: 'bar' as const, label: variant, data: keys.map((k) => sens[variant][k]), backgroundColor: alpha(s3, 0.7), borderRadius: 6, order: 2 },
+          { type: 'bar' as const, label: 'baseline', data: keys.map((k) => sens.baseline[k]), backgroundColor: 'transparent', borderColor: s1, borderWidth: 1.5, borderRadius: 6, order: 3 },
+          { type: 'line' as const, label: 'Chance (0.5)', data: keys.map(() => 0.5), borderColor: css('--s4'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, order: 1 },
+        ],
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 1, title: { display: true, text: 'Mean rank' } } },
+        plugins: { tooltip: { callbacks: { label: (c: any) => ` ${c.dataset.label}: ${(c.parsed.y as number).toFixed(3)}` } } },
+      },
+    };
+  };
+  const sensChart = makeChart(document.getElementById('fz-sens') as HTMLCanvasElement, sensCfg as any);
+  const variantSel = document.getElementById('fz-variant') as HTMLSelectElement;
+  const heatRows = [...document.querySelectorAll<HTMLTableRowElement>('#fz-heat .heat-row')];
+  const setVariant = (v: string) => {
+    variant = v;
+    variantSel.value = v;
+    heatRows.forEach((r) => r.classList.toggle('is-sel', r.dataset.variant === v));
+    sky?.selectRow(sensRows.indexOf(v));
+    sensChart.update(sensCfg as any);
+  };
+  variantSel.addEventListener('change', () => setVariant(variantSel.value));
+  heatRows.forEach((r) => {
+    if (r.dataset.variant === 'baseline') return;
+    const go = () => { setVariant(r.dataset.variant!); document.getElementById('fz-sens')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
+    r.addEventListener('click', go);
+    r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  setVariant(variant);
+
+  // 4. static model error
+  const st = d.forecast_error_static_models_degC.median_over_freezers as Record<string, number>;
+  makeChart(document.getElementById('fz-static') as HTMLCanvasElement, () => {
+    const [s1, , , , s5] = series();
+    const names = Object.keys(st);
+    return {
+      type: 'bar',
+      data: {
+        labels: names,
+        datasets: [{ label: 'Median RMSE (°C)', data: names.map((n) => st[n]), backgroundColor: names.map((n) => (/No change|Training mean/.test(n) ? alpha(s5, 0.55) : alpha(s1, 0.7))), borderRadius: 6 }],
+      },
+      options: {
+        indexAxis: 'y',
+        maintainAspectRatio: false,
+        scales: { x: { min: 0.8, max: 1, title: { display: true, text: 'Median RMSE (°C) — axis starts at 0.8' } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${(c.parsed.x as number).toFixed(3)} °C` } } },
+      },
+    };
+  });
+</script>
