@@ -94,7 +94,7 @@ export const cv = {
         'Preprint, Preprints.org, [doi.org/10.20944/preprints202611.2785.v1](https://doi.org/10.20944/preprints202611.2785.v1). Under review at Energy Efficiency. Code and results: [doi.org/10.5281/zenodo.23374219](https://doi.org/10.5281/zenodo.23374219)',
     },
     {
-      authors: 'Chukwu, V.C.; Okonkwo, B.; Onyia, J.N.; Chilaka, R.C. (2026)',
+      authors: 'Chukwu, V.C.; Okonkwo, B.U.; Onyia, J.N.; Chilaka, R.C. (2026)',
       title: 'ANN-Based Model Predictive Control with Predictive Maintenance for Energy-Efficient Cold Storage Systems',
       href: 'https://doi.org/10.20944/preprints202612.0363.v1',
       status:

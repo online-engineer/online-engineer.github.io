@@ -559,7 +559,7 @@ export const publications = [
     ],
   },
   {
-    authors: 'Chukwu, V.C.; Okonkwo, B.; Onyia, J.N.; Chilaka, R.C.',
+    authors: 'Chukwu, V.C.; Okonkwo, B.U.; Onyia, J.N.; Chilaka, R.C.',
     title: 'ANN-Based Model Predictive Control with Predictive Maintenance for Energy-Efficient Cold Storage Systems',
     venue: 'Preprint on Preprints.org; under review at Transactions on Energy Systems and Engineering Applications',
     year: 2026,
