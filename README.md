@@ -99,7 +99,14 @@ Only aggregate results go on the site. Never add survey microdata (GESIS licence
 
 ## Deploy
 
-### GitHub Pages (automatic, recommended)
+**Live site: https://victorchimaobichukwu.vercel.app** (Vercel project `victorchukwu`).
+Vercel builds and deploys every push to `main`. The GitHub Actions workflow runs the Lighthouse
+audit and keeps `online-engineer.github.io` as a redirect to the Vercel site.
+The site address is set in `astro.config.mjs` (override with `SITE`, e.g. for a custom domain).
+
+The sections below describe the other supported hosts.
+
+### GitHub Pages
 1. Create a repository on GitHub:
    - name it **`online-engineer.github.io`** → site at `https://online-engineer.github.io/`, or
    - any other name, e.g. `portfolio` → site at `https://online-engineer.github.io/portfolio/`.

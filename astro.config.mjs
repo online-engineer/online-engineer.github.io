@@ -3,13 +3,12 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Site origin (canonical, Open Graph and sitemap URLs), in order of preference:
-//   SITE if set (GitHub Pages workflow, or set by hand for a custom domain),
-//   then Vercel's production address, which Vercel provides to every build,
-//   then the GitHub Pages address.
+// Site origin (canonical, Open Graph and sitemap URLs).
+// The live site is on Vercel at victorchimaobichukwu.vercel.app (the project also
+// answers on victorchukwu-sigma.vercel.app; canonical links point every copy here).
+// SITE overrides it, e.g. for a custom domain later.
 // BASE_PATH: "/" for a root site; "/portfolio" for a GitHub project site.
-const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = process.env.SITE ?? (vercel ? `https://${vercel}` : 'https://online-engineer.github.io');
+const site = process.env.SITE ?? 'https://victorchimaobichukwu.vercel.app';
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({

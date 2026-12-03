@@ -1,4 +1,10 @@
-name: Build, audit & deploy
+name: Audit & redirect
+
+# The live site is hosted on Vercel (it builds every push to main itself).
+# This workflow:
+#   - runs the Lighthouse audit on every push, and
+#   - keeps the old GitHub Pages address (online-engineer.github.io) working as a
+#     redirect: every path forwards to the same path on the Vercel site.
 
 on:
   push:
@@ -14,35 +20,35 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  LIVE_SITE: https://victorchimaobichukwu.vercel.app
+
 jobs:
   build:
+    # Builds the redirect pages for GitHub Pages (not the site itself)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Configure Pages
-        id: pages
-        uses: actions/configure-pages@v6
-
-      - run: npm ci
-
-      - name: Build (zip + GitHub stats fetched at build time)
-        run: npm run build
-        env:
-          # Sub-path for project sites (e.g. /portfolio); empty for <user>.github.io repos
-          SITE: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path || '/' }}
-          # Higher GitHub API rate limit for the build-time repo stats
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Write redirect pages
+        run: |
+          mkdir -p redirect
+          cat > redirect/index.html <<EOF
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8">
+          <title>Moved to ${LIVE_SITE}</title>
+          <meta name="robots" content="noindex">
+          <link rel="canonical" href="${LIVE_SITE}/">
+          <meta http-equiv="refresh" content="0; url=${LIVE_SITE}/">
+          <script>location.replace('${LIVE_SITE}' + location.pathname + location.search + location.hash);</script>
+          </head><body><p>This site has moved to <a href="${LIVE_SITE}/">${LIVE_SITE}</a>.</p></body></html>
+          EOF
+          # GitHub Pages serves 404.html for every unknown path, so deep links redirect too
+          cp redirect/index.html redirect/404.html
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: redirect
 
   lighthouse:
     # Audits a root-based build so asset paths resolve in the static server

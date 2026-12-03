@@ -22,3 +22,5 @@ _review/
 
 # local editor / Claude Code settings
 .claude/
+.vercel
+.env*
