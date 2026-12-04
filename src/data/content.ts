@@ -105,10 +105,10 @@ export interface Project {
 export const site = {
   name: 'Victor Chimaobi Chukwu',
   shortName: 'Victor Chukwu',
-  tabTitle: 'Victor Chimaobi Chukwu | Predictive Maintenance and Machine Learning',
-  title: 'Mechanical Engineer · Predictive Maintenance, Instrumentation Data and Machine Learning',
+  tabTitle: 'Victor Chimaobi Chukwu | Predictive Maintenance, Predictive Control and Machine Learning',
+  title: 'Mechanical Engineer · Predictive Maintenance, Predictive Control and Explainable Machine Learning',
   description:
-    'Victor Chimaobi Chukwu is a mechanical engineering graduate in Lagos, Nigeria, working on predictive maintenance, instrumentation data and machine learning. Research projects, CV and contact details.',
+    'Victor Chimaobi Chukwu is a mechanical engineering graduate in Lagos, Nigeria, researching data-driven predictive maintenance, sensor-based fault detection, explainable machine learning and predictive control of thermal and energy systems. Research, publications, CV and contact details.',
   rotating: [
     'Predictive Maintenance',
     'Python · XGBoost · scikit-learn',
@@ -127,14 +127,29 @@ export const site = {
   orcidId: '0009-0003-3817-4401',
   cv: 'docs/Victor_Chukwu_CV.pdf',
   zip: 'docs/Victor_Chukwu_Documents.zip',
-  availability: 'Open to engineering, data science & AI roles, and Master’s / PhD research',
+  availability: 'Seeking Master’s / PhD research · also open to engineering, data science & AI roles',
+  /** one line under the headline on the home page */
+  intro:
+    'I use equipment sensor data, physics-based models and machine learning to detect faults early, explain what models see and control thermal and energy systems more efficiently, grounded in hands-on work on refrigeration plant and an 850 kVA diesel generator.',
 };
 
 export const bio = [
-  'I’m a mechanical engineer (B.Eng., Federal University of Technology Owerri, 2025; Second Class Honours, Upper Division) who applies machine learning and data analysis to engineering operations: predictive maintenance, condition monitoring from sensor data, fault detection and energy-efficient control.',
-  'I have hands-on field experience with refrigeration and cold-chain systems and an 850 kVA diesel generator, and four first-author research projects built in Python and MATLAB. They use equipment sensor data, survey data and simulation to study fault detection, model explanations, energy use and control.',
-  'I’m looking for engineering, data science and AI roles, and for graduate research (Master’s and PhD) that applies data and machine learning to equipment reliability and energy systems.',
+  'I’m a mechanical engineering graduate (B.Eng., Federal University of Technology Owerri, 2025; Second Class Honours, Upper Division; CGPA 3.88/5.00) with research interests in data-driven predictive maintenance, sensor-based fault detection, explainable machine learning and predictive control of thermal and energy systems.',
+  'My research combines physics-based modelling, statistical learning and engineering domain knowledge to study equipment reliability and energy efficiency. In four first-author manuscripts (two public preprints; all four under review), built in Python and MATLAB/Simulink, I have used equipment sensor data, survey data and simulation to study fault detection, whether model explanations are correct, energy use and control. Hands-on work maintaining refrigeration and cold-chain plant and an 850 kVA diesel generator keeps that research grounded in how equipment actually runs and fails.',
+  'I’m seeking Master’s and PhD research positions where I can develop reliable, interpretable monitoring and control methods for industrial engineering systems. I’m also open to engineering, data science and AI roles.',
 ];
+
+// Research interests (About section and CV)
+export const interests = [
+  'Data-driven predictive maintenance and condition monitoring',
+  'Sensor-based fault detection and early warning',
+  'Explainable machine learning: testing whether explanations are correct',
+  'Model predictive control of thermal and energy systems',
+  'Physics-based (grey-box) models and digital twins',
+];
+
+// My part in every first-author paper (shown on project pages and the CV)
+export const myRole = 'Conceptualisation, methodology, software, formal analysis and writing (original draft)';
 
 // =====================================================================
 // Photos. Change which photo goes where here.
@@ -160,7 +175,8 @@ export const photos = {
 // Key numbers (count-up)
 // =====================================================================
 export const stats = [
-  { value: 4, label: 'first-author papers' },
+  { value: 4, label: 'first-author manuscripts' },
+  { value: 2, label: 'public preprints' },
   { value: 11, label: 'years of sensor data' },
   { value: 37, label: 'freezers analysed' },
   { value: 9806, label: 'firms analysed' },
@@ -228,6 +244,12 @@ export const experienceKeys = {
   thesis: { label: 'B.Eng. thesis · AI-powered control and maintenance for walk-in cold storage', href: '#about' },
 } as const;
 type Used = keyof typeof experienceKeys | 'freezer-fault-detection' | 'stable-explanations' | 'ann-mpc-cold-storage' | 'eu-energy-pathways';
+// The 12 core research competencies, shown first in the Skills section (names must match the toolkit below)
+export const coreSkills = [
+  'Python', 'Time-series forecasting', 'XGBoost', 'Neural networks', 'SHAP', 'MATLAB/Simulink',
+  'Model predictive control', 'Physics-based (grey-box) modelling', 'Digital twins',
+  'Fault diagnosis & troubleshooting', 'Refrigeration maintenance', 'Prespecified analysis protocols',
+];
 export const toolkit: { name: string; group: SkillGroup; used: Used[] }[] = [
   { name: 'Python', group: 'Software & data', used: ['freezer-fault-detection', 'stable-explanations', 'eu-energy-pathways'] },
   { name: 'pandas', group: 'Software & data', used: ['freezer-fault-detection'] },
@@ -268,7 +290,7 @@ export const toolkit: { name: string; group: SkillGroup; used: Used[] }[] = [
   { name: 'Git & GitHub', group: 'Research tooling', used: ['stable-explanations'] },
   { name: 'Zenodo (citable releases)', group: 'Research tooling', used: ['freezer-fault-detection', 'stable-explanations', 'eu-energy-pathways'] },
   { name: 'Jupyter', group: 'Research tooling', used: [] },
-  { name: 'Pre-registered analysis plans', group: 'Research tooling', used: ['freezer-fault-detection', 'stable-explanations'] },
+  { name: 'Prespecified analysis protocols', group: 'Research tooling', used: ['freezer-fault-detection', 'stable-explanations'] },
   { name: 'Reference management (Mendeley)', group: 'Research tooling', used: [] },
 ];
 
@@ -340,8 +362,8 @@ export const services = {
         {
           icon: 'github',
           title: 'Research code & reproducibility',
-          text: 'Tidy, documented analysis code in Jupyter and Git, released with a citable DOI on Zenodo, plus pre-registered analysis plans.',
-          tags: ['Git & GitHub', 'Jupyter', 'Zenodo DOI', 'Pre-registration'],
+          text: 'Tidy, documented analysis code in Jupyter and Git, released with a citable DOI on Zenodo, plus analysis protocols written before the models are fitted.',
+          tags: ['Git & GitHub', 'Jupyter', 'Zenodo DOI', 'Prespecified protocols'],
         },
       ],
     },
@@ -680,6 +702,7 @@ export const experience = [
 export const education = {
   degree: 'B.Eng. Mechanical Engineering (Automotive Engineering option)',
   classification: 'Second Class Honours (Upper Division)',
+  gpa: 'CGPA 3.88/5.00 · final two years 4.63/5.00',
   school: 'Federal University of Technology Owerri (FUTO), Nigeria',
   date: 'July 2025',
   thesis: 'AI-Powered Energy Efficiency, Predictive Control, and Maintenance for Walk-In Cold Storage Systems',

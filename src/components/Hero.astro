@@ -65,7 +65,7 @@ const words = site.rotating;
         <span aria-hidden="true">&gt; </span><span id="rotator" aria-hidden="true">{words[0]}</span><span class="caret text-accent-ink" aria-hidden="true">▍</span>
       </p>
       <p class="hero-in mt-6 max-w-xl leading-relaxed text-muted">
-        I’ve maintained refrigeration plant and an 850 kVA diesel generator, and I build models from equipment sensor data, surveys and simulation (forecasting, fault detection, explainable AI, energy-efficient control) to keep equipment like that running.
+        {site.intro}
       </p>
       <div class="hero-in mt-8 flex flex-wrap items-center gap-3">
         <a href={`mailto:${site.email}`} class="btn btn-primary"><Icon name="mail" size={17} /> Email me</a>
@@ -123,7 +123,7 @@ const words = site.rotating;
 
   <!-- key numbers -->
   <div class="container-x mt-16 lg:mt-24">
-    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
       {stats.map((s) => (
         <div class="bg-bg/90 px-5 py-6 backdrop-blur" data-reveal>
           <dt class="text-xs text-muted">{s.label}</dt>

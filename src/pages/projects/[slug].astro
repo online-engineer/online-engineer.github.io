@@ -6,7 +6,7 @@ import FreezerDashboard from '../../components/dashboards/FreezerDashboard.astro
 import StableDashboard from '../../components/dashboards/StableDashboard.astro';
 import AnnMpcDashboard from '../../components/dashboards/AnnMpcDashboard.astro';
 import EuDashboard from '../../components/dashboards/EuDashboard.astro';
-import { projects, publications, type Project } from '../../data/content';
+import { projects, publications, myRole, type Project } from '../../data/content';
 import { getGitHubStats } from '../../lib/github';
 import { url } from '../../lib/url';
 
@@ -49,6 +49,7 @@ const sections = [
         <dl class="card grid gap-4 p-5 text-sm" data-reveal style="--d:120ms">
           {publications.find((x) => x.project === p.slug) && (
             <div><dt class="font-mono text-xs text-faint">Authors</dt><dd class="mt-1">{publications.find((x) => x.project === p.slug)!.authors}</dd></div>
+            <div><dt class="font-mono text-xs text-faint">My role</dt><dd class="mt-1">{myRole}</dd></div>
           )}
           <div><dt class="font-mono text-xs text-faint">Status</dt><dd class="mt-1">{p.statusDetail}</dd></div>
           <div><dt class="font-mono text-xs text-faint">Tools</dt><dd class="mt-2 flex flex-wrap gap-1.5">{p.tools.map((t) => <span class="chip">{t}</span>)}</dd></div>

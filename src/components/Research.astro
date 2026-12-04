@@ -6,11 +6,15 @@ import { url } from '../lib/url';
 <section id="research" class="py-20 sm:py-28">
   <div class="container-x">
     <div class="max-w-2xl" data-reveal>
-      <p class="eyebrow">05 · Research & publications</p>
-      <h2 class="section-title mt-3">Four first-author papers.</h2>
+      <p class="eyebrow">03 · Publications & manuscripts</p>
+      <h2 class="section-title mt-3">Four first-author manuscripts.</h2>
+      <p class="mt-4 text-muted">Two are public preprints and all four are under review at journals. None is published yet.</p>
     </div>
     <ol class="mt-12 divide-y divide-line border-y border-line">
-      {publications.map((p, i) => (
+      {publications.map((p, i) => (<>
+        {(i === 0 || publications[i - 1].status !== p.status) && (
+          <li class="pt-7 font-mono text-xs uppercase tracking-[0.14em] text-faint" aria-hidden="true">{p.status === 'Preprint' ? 'Public preprints (also under review)' : 'Manuscripts under review'}</li>
+        )}
         <li class="group grid gap-4 py-7 sm:grid-cols-[4rem_1fr_auto] sm:items-start" data-reveal style={`--d:${i * 60}ms`}>
           <span class="font-mono text-sm text-faint">[{i + 1}]</span>
           <div>
@@ -29,9 +33,9 @@ import { url } from '../lib/url';
               </div>
             )}
           </div>
-          <span class:list={['chip self-start', p.status === 'Complete' && 'chip-accent']}>{p.status}</span>
+          <span class:list={['chip self-start', p.status === 'Complete' && 'chip-accent']}>{p.status === 'Preprint' ? 'Preprint · under review' : p.status}</span>
         </li>
-      ))}
+      </>))}
     </ol>
   </div>
 </section>

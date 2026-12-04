@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
-import { bio, photos, education, site } from '../data/content';
+import { bio, photos, education, site, interests } from '../data/content';
 import { url } from '../lib/url';
 ---
 <section id="about" class="py-20 sm:py-28">
@@ -13,6 +13,10 @@ import { url } from '../lib/url';
         <div class="mt-6 space-y-4 leading-relaxed text-muted">
           {bio.map((p) => <p>{p}</p>)}
         </div>
+        <h3 class="mt-8 font-mono text-xs uppercase tracking-[0.14em] text-faint">Research interests</h3>
+        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+          {interests.map((t) => <li class="flex gap-2.5 rounded-lg border border-line bg-surface/60 px-3 py-2.5 text-sm text-ink/90"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>{t}</li>)}
+        </ul>
       </div>
 
       <!-- Education highlight with convocation photo -->
@@ -33,6 +37,7 @@ import { url } from '../lib/url';
             <p class="eyebrow flex items-center gap-2"><Icon name="cap" size={15} /> Education · {education.date}</p>
             <h3 class="mt-3 text-lg font-semibold leading-snug">{education.degree}</h3>
             <p class="mt-1 font-medium text-accent-ink">{education.classification}</p>
+            <p class="mt-1 font-mono text-sm text-ink">{education.gpa}</p>
             <p class="mt-1 text-sm text-muted">{education.school}</p>
             <p class="mt-4 text-sm text-muted"><span class="text-ink">Thesis:</span> <em>{education.thesis}</em></p>
             <p class="mt-4 text-xs text-faint">
