@@ -209,13 +209,14 @@ export const skillAreas = [
 // experience key from `experienceKeys` below. Leave `used` empty when there is
 // nothing on the site to point to yet (the skill still shows, just without links).
 // =====================================================================
-export type SkillGroup = 'Software & data' | 'Machine learning & AI' | 'Control & simulation' | 'CAD & design' | 'Hands-on engineering' | 'Research tooling';
+export type SkillGroup = 'Software & data' | 'Machine learning & AI' | 'Control & simulation' | 'CAD & design' | 'Hands-on engineering' | 'Automotive engineering' | 'Research tooling';
 export const skillGroups: { name: SkillGroup; icon: string; blurb: string }[] = [
   { name: 'Software & data', icon: 'chart', blurb: 'Cleaning and analysing large operating logs and survey data.' },
   { name: 'Machine learning & AI', icon: 'eye', blurb: 'Forecasting, classification and explaining what models learned.' },
   { name: 'Control & simulation', icon: 'loop', blurb: 'Simulating plants and designing controllers before touching hardware.' },
   { name: 'CAD & design', icon: 'doc', blurb: 'Mechanical design and drafting.' },
   { name: 'Hands-on engineering', icon: 'tool', blurb: 'Maintaining and building real refrigeration and power equipment.' },
+  { name: 'Automotive engineering', icon: 'gauge', blurb: 'Engines, vehicle diagnostics and maintenance.' },
   { name: 'Research tooling', icon: 'github', blurb: 'Reproducible, citable code releases.' },
 ];
 export const experienceKeys = {
@@ -223,6 +224,7 @@ export const experienceKeys = {
   powerflicks: { label: 'Engineering Technician · PowerFlicks Technical Services, 2020–21', href: '#experience' },
   futo: { label: 'Engineering Intern · Dept. of Mechanical Engineering, FUTO, 2022–23', href: '#experience' },
   tata: { label: 'Mechanical Engineer (NYSC) · TATA Africa Services, 2026', href: '#experience' },
+  beng: { label: 'B.Eng. Mechanical Engineering (Automotive Engineering option), FUTO, 2025', href: '#about' },
   thesis: { label: 'B.Eng. thesis · AI-powered control and maintenance for walk-in cold storage', href: '#about' },
 } as const;
 type Used = keyof typeof experienceKeys | 'freezer-fault-detection' | 'stable-explanations' | 'ann-mpc-cold-storage' | 'eu-energy-pathways';
@@ -260,6 +262,9 @@ export const toolkit: { name: string; group: SkillGroup; used: Used[] }[] = [
   { name: 'Equipment maintenance', group: 'Hands-on engineering', used: ['powerflicks', 'futo'] },
   { name: 'Parts inventory & documentation', group: 'Hands-on engineering', used: ['tata'] },
   { name: 'Heat transfer & thermal systems', group: 'Hands-on engineering', used: ['thesis', 'ann-mpc-cold-storage'] },
+  { name: 'Internal combustion engines and engine performance', group: 'Automotive engineering', used: ['beng', 'futo'] },
+  { name: 'Automotive engineering (B.Eng. option)', group: 'Automotive engineering', used: ['beng', 'futo'] },
+  { name: 'Vehicle diagnostics, fault finding and maintenance', group: 'Automotive engineering', used: ['beng', 'futo'] },
   { name: 'Git & GitHub', group: 'Research tooling', used: ['stable-explanations'] },
   { name: 'Zenodo (citable releases)', group: 'Research tooling', used: ['freezer-fault-detection', 'stable-explanations', 'eu-energy-pathways'] },
   { name: 'Jupyter', group: 'Research tooling', used: [] },
@@ -386,8 +391,8 @@ export const projects: Project[] = [
       '11 years of minute-by-minute logs from 37 biobank freezers, used to test whether a physics + ML digital twin can warn of refrigeration faults.',
     areas: ['Predictive Maintenance', 'Machine Learning', 'Digital Twins'],
     tools: ['Python', 'XGBoost', 'SciPy', 'Physics-based modelling', 'pandas', 'Google Colab'],
-    status: 'Complete',
-    statusDetail: 'Manuscript complete, 2026',
+    status: 'Under review',
+    statusDetail: 'Under review at Data-Centric Engineering (Cambridge University Press)',
     period: [2026, 2026],
     keyResult: 'Refitting every 3 months halved forecast error (0.97 → 0.48 °C).',
     problem:
@@ -582,9 +587,9 @@ export const publications = [
   {
     authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C.',
     title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
-    venue: 'Manuscript complete',
+    venue: 'Under review at Data-Centric Engineering',
     year: 2026,
-    status: 'Complete' as Status,
+    status: 'Under review' as Status,
     project: 'freezer-fault-detection',
     links: [
       { label: 'GitHub', href: 'https://github.com/online-engineer/ult-freezer-fault-detection' },
@@ -649,7 +654,7 @@ export const experience = [
     role: 'Engineering Intern',
     org: 'Department of Mechanical Engineering, FUTO',
     period: 'Dec 2022 – Feb 2023',
-    points: ['Assisted with technical investigations and equipment work.'],
+    points: ['Worked in the automotive workshop: vehicle and IC engine diagnostics, fault finding and maintenance.'],
     children: [],
   },
   {

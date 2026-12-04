@@ -189,11 +189,11 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
     /* print type scale: ~9.5pt body, like a normal CV */
     :global(html) { font-size: 12.6px; }
     .cv-head h1 { font-size: 2.5rem; }
-    .cv-sec { margin-top: 1.05rem; }
+    .cv-sec { margin-top: 0.95rem; }
     .cv-h { margin-bottom: 0.6rem; }
-    .cv-entry + .cv-entry { margin-top: 0.75rem; }
+    .cv-entry + .cv-entry { margin-top: 0.65rem; }
     .cv-list { gap: 0.15rem; margin-top: 0.3rem; }
-    .cv-list li, .cv-skill, .cv-sec > p { line-height: 1.45; }
+    .cv-list li, .cv-skill, .cv-sec > p { line-height: 1.4; }
     .cv-pubs { gap: 0.6rem; }
     /* page breaks: never strand a heading or a job/project title; a long
        entry may break between bullets, never inside one */

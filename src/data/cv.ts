@@ -14,6 +14,7 @@ export const cv = {
     [
       { text: 'Lagos, Nigeria' },
       { text: 'victorchukwu462@gmail.com', href: 'mailto:victorchukwu462@gmail.com' },
+      { text: 'victorchimaobichukwu.vercel.app', href: 'https://victorchimaobichukwu.vercel.app' },
     ],
     [
       { text: 'linkedin.com/in/victor-chukwu-33b8b2206', href: 'https://linkedin.com/in/victor-chukwu-33b8b2206' },
@@ -113,7 +114,7 @@ export const cv = {
       title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
       // the paper itself has no DOI yet: the title links to the code-and-results DOI
       href: 'https://doi.org/10.5281/zenodo.24794115' as string | undefined,
-      status: 'Manuscript complete. Code and results: [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115)',
+      status: 'Under review at Data-Centric Engineering. Code and results: [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115)',
     },
   ],
 
@@ -157,7 +158,7 @@ export const cv = {
     {
       role: 'Engineering Intern, Department of Mechanical Engineering, FUTO',
       date: 'Dec 2022 – Feb 2023',
-      bullets: ['Assisted with technical investigations and equipment work.'],
+      bullets: ['Worked in the automotive workshop: vehicle and IC engine diagnostics, fault finding and maintenance.'],
     },
     {
       role: 'Sales Representative, Blend Supermarket',
@@ -184,6 +185,7 @@ export const cv = {
   skills: [
     ['Operations and instrumentation', 'condition monitoring from sensor and instrument logs, fault detection, predictive maintenance, root-cause analysis, troubleshooting, generator maintenance'],
     ['Engineering systems', 'refrigeration and cold chain, HVAC, heat transfer, thermal and energy systems, power generation'],
+    ['Automotive engineering', 'IC engines and engine performance, vehicle diagnostics, fault finding, maintenance'],
     ['Control and simulation', 'MATLAB/Simulink, model predictive control, physics-based and grey-box modelling, digital twins'],
     ['AI and data', 'Python (pandas, NumPy, SciPy, scikit-learn, XGBoost, SHAP, LIME), neural networks, random forest, gradient boosting, time-series forecasting, cross-validation, bootstrap and permutation tests, explainable AI'],
     ['Research practice', 'pre-registered analysis plans, reproducible notebooks, GitHub and Zenodo releases, reference management (Mendeley)'],
