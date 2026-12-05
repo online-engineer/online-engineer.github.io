@@ -182,7 +182,7 @@ export const cv = {
   ] as [string, string][],
 
   honours: [
-    'Student Ambassador of the Year, FUTO, for academic excellence and leadership.',
+    'Student Ambassador of the Year, 2024, awarded by the NIMechE executives, Department of Mechanical Engineering, FUTO, for academic excellence and leadership.',
     'Certificate of Service for outstanding performance as NUESA ISEC Representative, 2022/2023 session (awarded May 2024).',
     'Certificate of Appreciation, NIMechE National Student Forum, FUTO Chapter, for service as Provost, 2020/2021 session.',
     'Rotaract Club of FUTO (District 9142), member; community and technical service (certificate of membership, February 2024).',

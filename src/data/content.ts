@@ -752,7 +752,7 @@ export const certificates = [
 export const honours = [
   {
     title: 'Student Ambassador of the Year',
-    issuer: 'Federal University of Technology Owerri',
-    detail: 'For academic excellence and leadership (physical award)',
+    issuer: 'NIMechE executives, Department of Mechanical Engineering, FUTO',
+    detail: '2024. For academic excellence and leadership (physical award)',
   },
 ];
