@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/content';
 import { url } from '../lib/url';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title?: string;
@@ -154,5 +155,6 @@ const jsonLd = {
         });
       }
     </script>
+    <Analytics />
   </body>
 </html>
