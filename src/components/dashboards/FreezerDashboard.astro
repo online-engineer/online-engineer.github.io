@@ -23,7 +23,7 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
     ))}
   </dl>
 
-  <SourceNote source={data.source} links={[{ label: 'GitHub', href: data.links.github }, { label: 'Code & results DOI', href: data.links.doi }]} />
+  <SourceNote source={data.source} links={[{ label: 'Preprint', href: data.links.preprint }, { label: 'GitHub', href: data.links.github }, { label: 'Code & results DOI', href: data.links.doi }]} />
 
   <Panel title="Forecast error by months since training" subtitle="Forecast error is the root mean squared error (RMSE) in °C, summarised as the median across freezers. Lower is better. XGBoost fitted once goes stale; refitting every 91 days holds the error down. Click legend items to hide a series.">
     <div class="relative h-72 sm:h-80"><canvas id="fz-age" aria-label="Line chart: forecast error by months since training for XGBoost fitted once, refitted every 91 days, and the no-change baseline." role="img"></canvas></div>

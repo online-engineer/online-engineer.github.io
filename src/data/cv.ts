@@ -80,7 +80,7 @@ export const cv = {
     },
   ],
 
-  /** public preprints first (both are also under review), then manuscripts under review */
+  /** public preprints first (all are also under review), then manuscripts under review */
   publications: [
     {
       authors: 'Chukwu, V.C.; Obialo, S.; Onyia, J.; Kazeem, A.A.; Igwe, C.E.; Chibuike, C.A. (2026)',
@@ -99,6 +99,14 @@ export const cv = {
         'Preprint, Preprints.org, [doi.org/10.20944/preprints202612.0363.v1](https://doi.org/10.20944/preprints202612.0363.v1). Under review at Transactions on Energy Systems and Engineering Applications.',
     },
     {
+      authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C. (2026)',
+      kind: 'preprint',
+      title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
+      href: 'https://doi.org/10.20944/preprints202612.0901.v1' as string | undefined,
+      status:
+        'Preprint, Preprints.org, [doi.org/10.20944/preprints202612.0901.v1](https://doi.org/10.20944/preprints202612.0901.v1). Under review at Data-Centric Engineering. Code and results: [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115)',
+    },
+    {
       authors: 'Chukwu, V.C.; Chukwuemeka, K.C.; Onyia, J.N.; Chilaka, R.C.; Igwe, C.E.; Kazeem, A.A. (2026)',
       kind: 'review',
       title: 'Do Stable Explanations Mean Correct Explanations? A Test Against Known Failure Rules in Predictive Maintenance',
@@ -106,14 +114,6 @@ export const cv = {
       href: 'https://doi.org/10.5281/zenodo.24765344',
       status:
         'Under review at the International Journal of Prognostics and Health Management. Code and data: [doi.org/10.5281/zenodo.24765344](https://doi.org/10.5281/zenodo.24765344)',
-    },
-    {
-      authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C. (2026)',
-      kind: 'review',
-      title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
-      // the paper itself has no DOI yet: the title links to the code-and-results DOI
-      href: 'https://doi.org/10.5281/zenodo.24794115' as string | undefined,
-      status: 'Under review at Data-Centric Engineering. Code and results: [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115)',
     },
   ] as { kind: 'preprint' | 'review'; authors: string; title: string; href?: string; status: string }[],
 

@@ -314,8 +314,9 @@
     }
   },
   "links": {
+    "preprint": "https://doi.org/10.20944/preprints202612.0901.v1",
     "github": "https://github.com/online-engineer/ult-freezer-fault-detection",
     "doi": "https://doi.org/10.5281/zenodo.24794115"
   },
-  "status": "Manuscript complete, 2026"
+  "status": "Preprint on Preprints.org; under review at Data-Centric Engineering"
 }

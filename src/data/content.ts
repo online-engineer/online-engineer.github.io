@@ -135,7 +135,7 @@ export const site = {
 
 export const bio = [
   'I’m a mechanical engineering graduate (B.Eng., Federal University of Technology Owerri, 2025; Second Class Honours, Upper Division; CGPA 3.88/5.00) with research interests in data-driven predictive maintenance, sensor-based fault detection, explainable machine learning and predictive control of thermal and energy systems.',
-  'My research combines physics-based modelling, statistical learning and engineering domain knowledge to study equipment reliability and energy efficiency. In four first-author manuscripts (two public preprints; all four under review), built in Python and MATLAB/Simulink, I have used equipment sensor data, survey data and simulation to study fault detection, whether model explanations are correct, energy use and control. Hands-on work maintaining refrigeration and cold-chain plant and an 850 kVA diesel generator keeps that research grounded in how equipment actually runs and fails.',
+  'My research combines physics-based modelling, statistical learning and engineering domain knowledge to study equipment reliability and energy efficiency. In four first-author manuscripts (three public preprints; all four under review), built in Python and MATLAB/Simulink, I have used equipment sensor data, survey data and simulation to study fault detection, whether model explanations are correct, energy use and control. Hands-on work maintaining refrigeration and cold-chain plant and an 850 kVA diesel generator keeps that research grounded in how equipment actually runs and fails.',
   'I’m seeking Master’s and PhD research positions where I can develop reliable, interpretable monitoring and control methods for industrial engineering systems. I’m also open to engineering, data science and AI roles.',
 ];
 
@@ -176,7 +176,7 @@ export const photos = {
 // =====================================================================
 export const stats = [
   { value: 4, label: 'first-author manuscripts' },
-  { value: 2, label: 'public preprints' },
+  { value: 3, label: 'public preprints' },
   { value: 11, label: 'years of sensor data' },
   { value: 37, label: 'freezers analysed' },
   { value: 9806, label: 'firms analysed' },
@@ -413,8 +413,8 @@ export const projects: Project[] = [
       '11 years of minute-by-minute logs from 37 biobank freezers, used to test whether a physics + ML digital twin can warn of refrigeration faults.',
     areas: ['Predictive Maintenance', 'Machine Learning', 'Digital Twins'],
     tools: ['Python', 'XGBoost', 'SciPy', 'Physics-based modelling', 'pandas', 'Google Colab'],
-    status: 'Under review',
-    statusDetail: 'Under review at Data-Centric Engineering (Cambridge University Press)',
+    status: 'Preprint',
+    statusDetail: 'Preprint on Preprints.org; under review at Data-Centric Engineering (Cambridge University Press)',
     period: [2026, 2026],
     keyResult: 'Refitting every 3 months halved forecast error (0.97 → 0.48 °C).',
     problem:
@@ -430,6 +430,7 @@ export const projects: Project[] = [
       'That signal alerted before 4 of 19 faults, a median 16.5 days before the first warm day.',
     ],
     links: [
+      { label: 'Preprint', href: 'https://doi.org/10.20944/preprints202612.0901.v1' },
       { label: 'GitHub', href: 'https://github.com/online-engineer/ult-freezer-fault-detection' },
       { label: 'Code & results DOI', href: 'https://doi.org/10.5281/zenodo.24794115' },
     ],
@@ -595,6 +596,19 @@ export const publications = [
     links: [{ label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202612.0363.v1' }],
   },
   {
+    authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C.',
+    title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
+    venue: 'Preprint on Preprints.org; under review at Data-Centric Engineering',
+    year: 2026,
+    status: 'Preprint' as Status,
+    project: 'freezer-fault-detection',
+    links: [
+      { label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202612.0901.v1' },
+      { label: 'GitHub', href: 'https://github.com/online-engineer/ult-freezer-fault-detection' },
+      { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.24794115' },
+    ],
+  },
+  {
     authors: 'Chukwu, V.C.; Chukwuemeka, K.C.; Onyia, J.N.; Chilaka, R.C.; Igwe, C.E.; Kazeem, A.A.',
     title: 'Do Stable Explanations Mean Correct Explanations? A Test Against Known Failure Rules in Predictive Maintenance',
     venue: 'Under review at the International Journal of Prognostics and Health Management',
@@ -604,18 +618,6 @@ export const publications = [
     links: [
       { label: 'GitHub', href: 'https://github.com/online-engineer/stable-explanations-pdm' },
       { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.24765344' },
-    ],
-  },
-  {
-    authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C.',
-    title: 'Forecast Error and Operating Signals for Fault Detection in Ultra-Low-Temperature Freezers: Evidence from Long-Term Operating Data',
-    venue: 'Under review at Data-Centric Engineering',
-    year: 2026,
-    status: 'Under review' as Status,
-    project: 'freezer-fault-detection',
-    links: [
-      { label: 'GitHub', href: 'https://github.com/online-engineer/ult-freezer-fault-detection' },
-      { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.24794115' },
     ],
   },
 ];
