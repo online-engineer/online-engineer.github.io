@@ -96,7 +96,7 @@ export const cv = {
       title: 'ANN-Based Model Predictive Control with Predictive Maintenance for Energy-Efficient Cold Storage Systems',
       href: 'https://doi.org/10.20944/preprints202612.0363.v1',
       status:
-        'Preprint, Preprints.org, [doi.org/10.20944/preprints202612.0363.v1](https://doi.org/10.20944/preprints202612.0363.v1). Under review at Transactions on Energy Systems and Engineering Applications.',
+        'Preprint, Preprints.org, [doi.org/10.20944/preprints202612.0363.v1](https://doi.org/10.20944/preprints202612.0363.v1). Under review at Transactions on Energy Systems and Engineering Applications. Code and figures: [doi.org/10.5281/zenodo.23375494](https://doi.org/10.5281/zenodo.23375494)',
     },
     {
       authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C. (2026)',
@@ -120,7 +120,7 @@ export const cv = {
   software: [
     'ULT freezer fault detection: code, analysis protocol and results on [GitHub](https://github.com/online-engineer/ult-freezer-fault-detection), archived at [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115).',
     'Stable vs correct explanations: code, analysis plans and data on [GitHub](https://github.com/online-engineer/stable-explanations-pdm), archived at [doi.org/10.5281/zenodo.24765344](https://doi.org/10.5281/zenodo.24765344).',
-    'ANN-MPC cold storage: MATLAB/Simulink models on [GitHub](https://github.com/online-engineer/ann-mpc-cold-storage).',
+    'ANN-MPC cold storage: MATLAB/Simulink models and figures on [GitHub](https://github.com/online-engineer/ann-mpc-cold-storage), archived at [doi.org/10.5281/zenodo.23375494](https://doi.org/10.5281/zenodo.23375494).',
     'EU SME energy pathways: full analysis code archived at [doi.org/10.5281/zenodo.23374219](https://doi.org/10.5281/zenodo.23374219).',
   ],
 

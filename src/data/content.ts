@@ -515,6 +515,7 @@ export const projects: Project[] = [
     links: [
       { label: 'Preprint', href: 'https://doi.org/10.20944/preprints202612.0363.v1' },
       { label: 'GitHub', href: 'https://github.com/online-engineer/ann-mpc-cold-storage' },
+      { label: 'Code & figures DOI', href: 'https://doi.org/10.5281/zenodo.23375494' },
     ],
     cover: { src: am10, caption: 'Room temperature across the four control scenarios over 168 h.' },
     figures: [
@@ -593,7 +594,10 @@ export const publications = [
     year: 2026,
     status: 'Preprint' as Status,
     project: 'ann-mpc-cold-storage',
-    links: [{ label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202612.0363.v1' }],
+    links: [
+      { label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202612.0363.v1' },
+      { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.23375494' },
+    ],
   },
   {
     authors: 'Chukwu, V.C.; Okonkwo, B.U.; Chilaka, R.C.',
