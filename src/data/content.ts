@@ -682,16 +682,6 @@ export const experience = [
     children: [],
   },
   {
-    role: 'Sales Representative',
-    org: 'Blend Supermarket',
-    period: '2022',
-    points: [
-      'Served and advised customers on the shop floor and handled their questions and complaints.',
-      'Helped with stock counts and kept records of sales and inventory.',
-    ],
-    children: [],
-  },
-  {
     key: 'powerflicks',
     role: 'Engineering Technician',
     org: 'PowerFlicks Technical Services, Lagos',
