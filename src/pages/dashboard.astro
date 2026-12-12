@@ -38,19 +38,17 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
 ---
 <Base title="Dashboard" description="Interactive overview of Victor Chukwu’s research projects: areas, tools, timeline, status, code and archived releases.">
   <section class="relative pt-28 pb-20 sm:pt-32">
-    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem]" aria-hidden="true"></div>
     <div class="container-x">
       <a href={url('')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={15} /> Home</a>
       <div class="mt-6 max-w-2xl" data-reveal>
-        <p class="eyebrow">Portfolio overview</p>
-        <h1 class="mt-3 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight tracking-[-0.03em]">Research dashboard</h1>
+        <h1 class=" text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight tracking-[-0.03em]">Research dashboard</h1>
         <p class="mt-3 text-muted">Filter the project charts and list by area, tool or status. The timeline highlights matching projects. Each project links to its own results dashboard.</p>
       </div>
 
       <!-- KPIs -->
       <dl class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map((s, i) => (
-          <div class="card spotlight kpi3d tilt p-5" data-tilt="8" data-reveal style={`--d:${i * 60}ms`}>
+          <div class="card kpi3d p-5" data-reveal style={`--d:${i * 60}ms`}>
             <dt class="text-xs text-muted">{s.label}</dt>
             <dd class="mt-1 font-mono text-3xl font-semibold"><span data-count={s.value}>{s.value.toLocaleString('en-US')}</span></dd>
           </div>
@@ -74,18 +72,18 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
       </div>
 
       <div class="mt-5 grid gap-5 lg:grid-cols-2">
-        <figure class="card panel3d spotlight tilt p-5 sm:p-6" data-tilt="1.5">
+        <figure class="card panel3d p-5 sm:p-6">
           <figcaption><h2 class="text-base font-semibold">Projects by area</h2></figcaption>
           <div class="relative mt-4 h-72"><canvas id="c-area" role="img" aria-label="Bar chart: number of projects in each area."></canvas></div>
         </figure>
-        <figure class="card panel3d spotlight tilt p-5 sm:p-6" data-tilt="1.5">
+        <figure class="card panel3d p-5 sm:p-6">
           <figcaption><h2 class="text-base font-semibold">Tools & skills used across projects</h2></figcaption>
           <div class="relative mt-4 h-72"><canvas id="c-tools" role="img" aria-label="Bar chart: number of projects using each tool."></canvas></div>
         </figure>
       </div>
 
       <!-- 3D skill stack -->
-      <figure class="card panel3d spotlight tilt mt-5 p-5 sm:p-6" data-tilt="1.5">
+      <figure class="card panel3d mt-5 p-5 sm:p-6">
         <figcaption>
           <h2 class="text-base font-semibold">Skill stack by project (3D)</h2>
           <p class="mt-1 max-w-3xl text-sm text-muted">How many toolkit skills each project used from each skill group. Follows the filters above. Hover a bar to see the skills; click it to open the project.</p>
@@ -93,7 +91,7 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
         <div class="relative mt-4 h-[18rem] sm:h-[26rem]">
           <canvas id="c-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart: number of toolkit skills each project used, by skill group. The same skills are listed on each project page and in the Skills section."></canvas>
         </div>
-        <p class="click-hint mt-2">▸ Drag to turn · hover for the skills · click a bar to open the project · double-click to reset</p>
+        <p class="click-hint mt-2">Drag to turn it, hover for the skills, click a bar to open the project, and double-click to reset.</p>
         <details class="data-table mt-4">
           <summary>View data table</summary>
           <div class="mt-3 overflow-x-auto">
@@ -102,7 +100,7 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
               <thead><tr><th scope="col">Project</th>{stack.groups.map((g) => <th scope="col">{g}</th>)}</tr></thead>
               <tbody>
                 {projects.map((p, r) => (
-                  <tr><th scope="row"><a href={url(`projects/${p.slug}`)} class="hover:text-accent-ink">{p.short}</a></th>{stack.names[r].map((n) => <td class="whitespace-normal align-top">{n.length ? n.join(', ') : '—'}</td>)}</tr>
+                  <tr><th scope="row"><a href={url(`projects/${p.slug}`)} class="hover:underline underline-offset-4">{p.short}</a></th>{stack.names[r].map((n) => <td class="whitespace-normal align-top">{n.length ? n.join(', ') : '—'}</td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -111,7 +109,7 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
       </figure>
 
       <!-- Timeline -->
-      <figure class="card panel3d spotlight tilt mt-5 p-5 sm:p-6" data-tilt="1.5">
+      <figure class="card panel3d mt-5 p-5 sm:p-6">
         <figcaption class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-semibold">Research timeline, {years[0]}–{years[years.length - 1]}</h2>
           <span class="flex flex-wrap gap-3 font-mono text-[0.7rem] text-muted">
@@ -133,7 +131,7 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
                 const color = p.status === 'Complete' ? 'var(--s1)' : p.status === 'Under review' ? 'var(--s2)' : 'var(--s3)';
                 return (
                   <li class="tl-row grid grid-cols-[12rem_1fr] items-center gap-0 border-b border-line/60 py-3 transition-opacity" data-slug={p.slug}>
-                    <a href={url(`projects/${p.slug}`)} class="pr-4 text-sm hover:text-accent-ink">{p.short}</a>
+                    <a href={url(`projects/${p.slug}`)} class="pr-4 text-sm hover:underline underline-offset-4">{p.short}</a>
                     <div class="relative h-7 rounded-md bg-surface-2">
                       <div class="tl-bar absolute inset-y-0 flex items-center rounded-md px-2 font-mono text-[0.68rem] text-[var(--on-accent)]" style={`left:${start * 100}%;width:${width * 100}%;background:${color}`} title={p.statusDetail}>
                         <span class="truncate">{p.status}</span>
@@ -151,10 +149,10 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
       <!-- Filtered project list -->
       <div class="mt-5 grid gap-4 sm:grid-cols-2" id="dash-list">
         {projects.map((p) => (
-          <a href={url(`projects/${p.slug}`)} class="dash-item card spotlight lift block p-5" data-slug={p.slug}>
+          <a href={url(`projects/${p.slug}`)} class="dash-item card lift block p-5" data-slug={p.slug}>
             <div class="flex items-center justify-between gap-3"><span class="chip">{p.status}</span><Icon name="arrow" size={16} class="text-muted" /></div>
             <h2 class="mt-3 font-semibold leading-snug">{p.title}</h2>
-            <p class="mt-2 text-sm text-accent-ink">{p.keyResult}</p>
+            <p class="mt-2 text-sm text-ink">{p.keyResult}</p>
           </a>
         ))}
       </div>
@@ -164,23 +162,22 @@ const fmtDate =(s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'nu
       <section class="mt-14" aria-labelledby="sw-title">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="eyebrow">Research software</p>
-            <h2 id="sw-title" class="mt-2 text-2xl font-semibold">Code, archived releases and preprints</h2>
+            <h2 id="sw-title" class=" text-2xl font-semibold">Code, archived releases and preprints</h2>
           </div>
-          <a href={site.github} target="_blank" rel="noopener" class="font-mono text-xs text-faint hover:text-accent-ink">github.com/{site.githubUser}</a>
+          <a href={site.github} target="_blank" rel="noopener" class="font-mono text-xs text-faint hover:underline underline-offset-4">github.com/{site.githubUser}</a>
         </div>
         <div class="card mt-6 overflow-x-auto">
           <table class="w-full min-w-[40rem] text-left text-sm">
-            <thead class="border-b border-line font-mono text-xs uppercase tracking-wider text-faint">
+            <thead class="border-b border-line text-sm text-ink font-semibold">
               <tr><th class="px-5 py-3 font-medium">Project</th><th class="px-5 py-3 font-medium">Code</th><th class="px-5 py-3 font-medium">Archived release (DOI)</th><th class="px-5 py-3 font-medium">Preprint</th></tr>
             </thead>
             <tbody class="divide-y divide-line">
               {software.map((r) => (
                 <tr>
-                  <td class="px-5 py-4"><a href={url(`projects/${r.slug}`)} class="font-medium hover:text-accent-ink">{r.short}</a></td>
-                  <td class="px-5 py-4">{r.code ? <a href={r.code} target="_blank" rel="noopener" class="text-accent-ink hover:underline">GitHub</a> : <span class="text-faint">not public</span>}</td>
-                  <td class="px-5 py-4">{r.archive ? <a href={r.archive} target="_blank" rel="noopener" class="font-mono text-xs text-accent-ink hover:underline">{r.archive.replace('https://doi.org/', '')}</a> : <span class="text-faint">none yet</span>}</td>
-                  <td class="px-5 py-4">{r.preprint ? <a href={r.preprint} target="_blank" rel="noopener" class="font-mono text-xs text-accent-ink hover:underline">{r.preprint.replace('https://doi.org/', '')}</a> : <span class="text-faint">none</span>}</td>
+                  <td class="px-5 py-4"><a href={url(`projects/${r.slug}`)} class="font-medium hover:underline underline-offset-4">{r.short}</a></td>
+                  <td class="px-5 py-4">{r.code ? <a href={r.code} target="_blank" rel="noopener" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">GitHub</a> : <span class="text-faint">not public</span>}</td>
+                  <td class="px-5 py-4">{r.archive ? <a href={r.archive} target="_blank" rel="noopener" class="font-mono text-xs text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">{r.archive.replace('https://doi.org/', '')}</a> : <span class="text-faint">none yet</span>}</td>
+                  <td class="px-5 py-4">{r.preprint ? <a href={r.preprint} target="_blank" rel="noopener" class="font-mono text-xs text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">{r.preprint.replace('https://doi.org/', '')}</a> : <span class="text-faint">none</span>}</td>
                 </tr>
               ))}
             </tbody>

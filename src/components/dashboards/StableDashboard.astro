@@ -16,11 +16,11 @@ const models = [...new Set(data.settings.map((s) => s.model))];
 ---
 <div class="space-y-5">
   <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    {kpis.map((x) => <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
+    {kpis.map((x) => <div class="card kpi3d p-4"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
   </dl>
 
-  <div class="card border-l-2 border-l-accent p-5 text-sm leading-relaxed sm:p-6">
-    <p class="font-mono text-xs text-accent-ink">Headline result</p>
+  <div class="card p-5 text-sm leading-relaxed sm:p-6">
+    <p class="font-mono text-xs text-ink">Headline result</p>
     <p class="mt-2 text-ink">{data.headline}</p>
   </div>
 
@@ -38,7 +38,7 @@ const models = [...new Set(data.settings.map((s) => s.model))];
     </div>
     <div id="se-3d-wrap" hidden>
       <div class="relative h-[18rem] sm:h-[25rem]"><canvas id="se-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart of the selected metric for each feature set and split (rows) and model (columns). Switch to 2D for a standard bar chart."></canvas></div>
-      <p class="click-hint mt-2">▸ Drag to turn · hover for values · click a bar to open that setting below · double-click to reset</p>
+      <p class="click-hint mt-2">Drag to turn it, hover for values, click a bar to open that setting below, and double-click to reset.</p>
     </div>
     <div id="se-2d-wrap" class="relative h-80"><canvas id="se-bars" role="img" aria-label="Grouped bar chart by setting and model."></canvas></div>
     <details class="data-table mt-4">
@@ -61,7 +61,7 @@ const models = [...new Set(data.settings.map((s) => s.model))];
     <Panel title="A good model ≠ correct explanations" subtitle="Each point is one of the 12 settings. Raise the AUC bar and see how much the explanation quality still varies. Click a point for details.">
       <div class="relative h-72"><canvas id="se-scatter" role="img" aria-label="Scatter plot of AUC against percentage of correct explanations for 12 settings."></canvas></div>
       <div class="mt-4 rounded-xl border border-line bg-surface-2/60 p-4">
-        <label for="se-auc" class="flex items-baseline justify-between gap-2 text-sm"><span class="font-medium">Minimum AUC for detecting failures</span><span class="font-mono text-accent-ink" id="se-auc-val">0.75</span></label>
+        <label for="se-auc" class="flex items-baseline justify-between gap-2 text-sm"><span class="font-medium">Minimum AUC for detecting failures</span><span class="font-mono text-ink" id="se-auc-val">0.75</span></label>
         <input id="se-auc" type="range" class="range mt-3" min="0.75" max="0.98" step="0.005" value="0.75" />
         <p class="mt-2 text-xs text-faint">AUC measures how well a model ranks failures above normal cases (1 = perfect, 0.5 = chance).</p>
         <p class="mt-3 text-sm text-muted" id="se-auc-out" aria-live="polite"></p>
@@ -247,12 +247,12 @@ const models = [...new Set(data.settings.map((s) => s.model))];
     const col = series();
     cells.forEach((c) => c.classList.toggle('is-sel', Number(c.dataset.idx) === i));
     detail.innerHTML = `
-      <p class="font-mono text-[0.7rem] uppercase tracking-wider text-accent-ink">${s.feature_set} · ${s.split} split</p>
+      <p class="text-sm text-ink font-semibold">${s.feature_set} · ${s.split} split</p>
       <p class="mt-1 text-lg font-semibold">${s.model}</p>
       <dl class="mt-4 grid grid-cols-3 gap-3">
         <div><dt class="text-xs text-muted">AUC</dt><dd class="font-mono text-xl font-semibold">${s.auc.toFixed(3)}</dd></div>
         <div><dt class="text-xs text-muted">Recall</dt><dd class="font-mono text-xl font-semibold">${s.recall_pct}%</dd></div>
-        <div><dt class="text-xs text-muted">Correct expl.</dt><dd class="font-mono text-xl font-semibold text-accent-ink">${s.correct_explanations_pct_exact_shapley}%</dd></div>
+        <div><dt class="text-xs text-muted">Correct expl.</dt><dd class="font-mono text-xl font-semibold text-ink">${s.correct_explanations_pct_exact_shapley}%</dd></div>
       </dl>
       <p class="mt-5 text-xs text-muted">Mean attribution share on the true cause</p>
       <div class="mt-2 space-y-2">${(['Exact Shapley', 'LIME', 'TreeSHAP'] as const).map((m, k) => bar(m, s.mean_attribution_share[m], col[k])).join('')}</div>`;

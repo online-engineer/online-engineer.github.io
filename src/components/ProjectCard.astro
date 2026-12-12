@@ -15,8 +15,7 @@ const statusTone: Record<string, string> = {
 const updated = repo ? new Date(repo.pushed_at).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
 ---
 <article
-  class="project-card card spotlight hud lift tilt group flex flex-col overflow-hidden"
-  data-tilt="4"
+  class="project-card card lift group flex flex-col overflow-hidden"
   data-areas={p.areas.join('|')}
   data-tools={p.tools.join('|')}
   data-status={p.status}
@@ -41,16 +40,16 @@ const updated = repo ? new Date(repo.pushed_at).toLocaleDateString('en-GB', { mo
       <span class:list={['chip', statusTone[p.status]]}>{p.status}</span>
       {p.areas.map((a) => <span class="font-mono text-[0.7rem] text-faint">#{a.replace(/[^A-Za-z]/g, '')}</span>)}
     </div>
-    <h3 class="mt-4 text-lg font-semibold leading-snug tracking-tight transition group-hover:text-accent-ink">{p.title}</h3>
+    <h3 class="mt-4 text-lg font-semibold leading-snug tracking-tight transition group-hover:underline underline-offset-4">{p.title}</h3>
     <p class="mt-2 text-sm leading-relaxed text-muted">{p.oneLiner}</p>
-    <p class="mt-4 rounded-lg border-l-2 border-accent bg-accent-soft/60 px-3 py-2 text-sm text-ink">{p.keyResult}</p>
+    <p class="mt-4 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink">{p.keyResult}</p>
     <ul class="mt-5 flex flex-wrap gap-1.5">
       {p.tools.map((t) => <li class="chip">{t}</li>)}
     </ul>
     <div class="mt-auto flex items-center justify-between gap-3 pt-6 text-sm">
-      <span class="inline-flex items-center gap-1 font-medium text-accent-ink">Case study & dashboard <Icon name="arrow" size={15} class="transition group-hover:translate-x-1" /></span>
+      <span class="inline-flex items-center gap-1 font-medium text-ink">Case study & dashboard <Icon name="arrow" size={15} class="transition group-hover:translate-x-1" /></span>
       {repo && (
-        <a href={repo.html_url} target="_blank" rel="noopener" class="relative z-20 inline-flex items-center gap-3 font-mono text-xs text-muted hover:text-ink" aria-label={`GitHub repository ${repo.name}: ${repo.stargazers_count} stars, ${repo.language ?? 'no language'}, updated ${updated}`}>
+        <a href={repo.html_url} target="_blank" rel="noopener" class="relative z-20 inline-flex min-h-11 items-center gap-3 font-mono text-xs text-muted hover:text-ink" aria-label={`GitHub repository ${repo.name}: ${repo.stargazers_count} stars, ${repo.language ?? 'no language'}, updated ${updated}`}>
           <span class="inline-flex items-center gap-1"><Icon name="star" size={13} />{repo.stargazers_count}</span>
           {repo.language && <span>{repo.language}</span>}
           <span>{updated}</span>

@@ -28,7 +28,7 @@ export { css, series, reduceMotion, alpha };
 function applyTheme() {
   Chart.defaults.color = css('--muted');
   Chart.defaults.borderColor = css('--grid');
-  Chart.defaults.font.family = "'Geist Variable', system-ui, sans-serif";
+  Chart.defaults.font.family = "'IBM Plex Sans Variable', system-ui, sans-serif";
   Chart.defaults.font.size = 12;
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
   Chart.defaults.plugins.legend.labels.boxWidth = 8;

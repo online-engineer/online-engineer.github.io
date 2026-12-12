@@ -33,7 +33,6 @@ const sections = [
 ---
 <Base title={p.title} description={p.oneLiner}>
   <article class="relative pt-28 sm:pt-32">
-    <div class="bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem]" aria-hidden="true"></div>
     <div class="container-x">
       <a href={url('/#projects')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={15} /> All projects</a>
 
@@ -58,7 +57,7 @@ const sections = [
             <dd class="mt-2 flex flex-wrap gap-2">
               {p.links.length === 0 && <span class="text-muted">Not public yet</span>}
               {p.links.map((l) => l.href
-                ? <a href={l.href} target="_blank" rel="noopener" class="chip hover:border-accent hover:text-ink">{l.label} <Icon name="external" size={12} /></a>
+                ? <a href={l.href} target="_blank" rel="noopener" class="chip hover:border-faint hover:text-ink">{l.label} <Icon name="external" size={12} /></a>
                 : <span class="chip">{l.label}</span>)}
             </dd>
           </div>
@@ -76,18 +75,17 @@ const sections = [
         </dl>
       </header>
 
-      <div class="mt-12 rounded-2xl border border-accent/40 bg-accent-soft p-6 sm:p-8" data-reveal>
-        <p class="eyebrow">Key result</p>
+      <div class="mt-12 rounded-2xl border border-line bg-surface-2 p-6 sm:p-8" data-reveal>
+        <h2 class="text-lg font-semibold">Key result</h2>
         <ul class="mt-3 space-y-2">
-          {p.results.map((r) => <li class="flex gap-3 text-ink"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-accent-ink" />{r}</li>)}
+          {p.results.map((r) => <li class="flex gap-3 text-ink"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-ink" />{r}</li>)}
         </ul>
       </div>
 
       <div class="mt-16 grid gap-10 lg:grid-cols-3">
         {sections.map((s, i) => (
           <section id={s.id} data-reveal style={`--d:${i * 80}ms`}>
-            <p class="font-mono text-xs text-accent-ink">0{i + 1}</p>
-            <h2 class="mt-2 text-xl font-semibold">{s.title}</h2>
+            <h2 class="text-xl font-semibold">{s.title}</h2>
             <p class="mt-3 leading-relaxed text-muted">{s.body}</p>
           </section>
         ))}
@@ -95,8 +93,7 @@ const sections = [
 
       <section id="dashboard" class="mt-20">
         <div class="mb-6" data-reveal>
-          <p class="eyebrow">Results dashboard</p>
-          <h2 class="section-title mt-2">Explore the numbers</h2>
+          <h2 class="section-title">Explore the numbers</h2>
           <p class="mt-2 text-sm text-muted">Built from the paper’s aggregate results only. Hover for exact values; use the toggles to switch views.</p>
         </div>
         <Dashboard />
@@ -104,8 +101,7 @@ const sections = [
 
       <section id="figures" class="mt-20">
         <div class="mb-6" data-reveal>
-          <p class="eyebrow">Figures</p>
-          <h2 class="section-title mt-2">From the paper</h2>
+          <h2 class="section-title">From the paper</h2>
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
           {p.figures.map((f, i) => (
@@ -120,11 +116,11 @@ const sections = [
       </section>
 
       <nav class="mt-20 grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label="More projects">
-        <a href={url(`projects/${prev.slug}`)} class="card spotlight lift p-5">
+        <a href={url(`projects/${prev.slug}`)} class="card lift p-5">
           <p class="flex items-center gap-1 font-mono text-xs text-faint"><Icon name="arrow-left" size={13} /> Previous</p>
           <p class="mt-2 font-semibold">{prev.title}</p>
         </a>
-        <a href={url(`projects/${next.slug}`)} class="card spotlight lift p-5 sm:text-right">
+        <a href={url(`projects/${next.slug}`)} class="card lift p-5 sm:text-right">
           <p class="flex items-center gap-1 font-mono text-xs text-faint sm:justify-end">Next <Icon name="arrow" size={13} /></p>
           <p class="mt-2 font-semibold">{next.title}</p>
         </a>

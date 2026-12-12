@@ -20,7 +20,7 @@ const gauges = [
 ---
 <div class="space-y-5">
   <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    {kpis.map((x) => <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
+    {kpis.map((x) => <div class="card kpi3d p-4"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>)}
   </dl>
 
   <SourceNote source={data.source} links={[{ label: 'Preprint', href: data.links.preprint }, { label: 'Code on GitHub', href: data.links.github }]} />
@@ -42,7 +42,7 @@ const gauges = [
             <circle cx="60" cy="62" r="5" fill="var(--bg-elev)" stroke="var(--accent)" stroke-width="2" />
             <text x="8" y="72" class="gauge-t">{g.lo}</text><text x="112" y="72" text-anchor="end" class="gauge-t">{g.hi}</text>
           </svg>
-          <p class="mt-1 flex items-baseline justify-center gap-2"><span class="font-mono text-2xl font-semibold" data-k="value"></span><span class="font-mono text-sm text-accent-ink" data-k="delta"></span></p>
+          <p class="mt-1 flex items-baseline justify-center gap-2"><span class="font-mono text-2xl font-semibold" data-k="value"></span><span class="font-mono text-sm text-ink" data-k="delta"></span></p>
           <p class="mt-1 text-center font-mono text-xs text-faint" data-k="base"></p>
         </div>
       ))}
@@ -53,7 +53,7 @@ const gauges = [
         </defs>
       </svg>
     </div>
-    <p class="click-hint mt-3">Solid needle = selected controller · dashed = thermostat · ▸ click any bar below to switch scenario</p>
+    <p class="click-hint mt-3">The solid needle is the selected controller and the dashed one the thermostat. Click any bar below to switch scenario.</p>
     <div class="mt-6 grid gap-5 md:grid-cols-3">
       <div><p class="mb-2 text-xs text-muted">Mean temperature error (°C)</p><div class="relative h-56"><canvas id="am-temp" role="img" aria-label="Mean temperature error by scenario."></canvas></div></div>
       <div><p class="mb-2 text-xs text-muted">Average compressor power (kW)</p><div class="relative h-56"><canvas id="am-power" role="img" aria-label="Average compressor power by scenario."></canvas></div></div>

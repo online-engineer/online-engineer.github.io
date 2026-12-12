@@ -19,10 +19,10 @@ const href = (id: string) => (home ? `#${id}` : url(`/#${id}`));
 const onDashboard = Astro.url.pathname.replace(/\/$/, '').endsWith('/dashboard');
 const onCv = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 ---
-<header id="site-nav" class="fixed inset-x-0 top-0 z-50 transition-[background,border-color,backdrop-filter] duration-300 border-b border-transparent">
+<header id="site-nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-200 border-b border-transparent">
   <nav class="container-x flex h-16 items-center justify-between gap-4" aria-label="Main">
-    <a href={url('')} class="group flex items-center gap-2.5 font-semibold tracking-tight" aria-label={`${site.shortName}, home`}>
-      <span class="grid h-8 w-8 place-items-center rounded-lg border border-line-strong font-mono text-[0.8rem] text-accent-ink transition group-hover:border-accent">VC</span>
+    <a href={url('')} class="group flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" aria-label={`${site.shortName}, home`}>
+      <span class="grid h-8 w-8 place-items-center rounded-lg border border-line-strong font-mono text-[0.8rem] text-ink transition group-hover:border-faint">VC</span>
       <span class="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">{site.shortName}</span>
     </a>
 
@@ -33,28 +33,28 @@ const onCv = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
         </li>
       ))}
       <li>
-        <a href={url('dashboard')} aria-current={onDashboard ? 'page' : undefined} class:list={['nav-link flex items-center gap-1.5 rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onDashboard ? 'text-accent-ink' : 'text-muted']}>
+        <a href={url('dashboard')} aria-current={onDashboard ? 'page' : undefined} class:list={['nav-link flex items-center gap-1.5 rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onDashboard ? 'text-ink' : 'text-muted']}>
           <Icon name="dashboard" size={15} /> Dashboard
         </a>
       </li>
       <li>
-        <a href={url('cv')} aria-current={onCv ? 'page' : undefined} class:list={['nav-link rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onCv ? 'text-accent-ink' : 'text-muted']}>CV</a>
+        <a href={url('cv')} aria-current={onCv ? 'page' : undefined} class:list={['nav-link rounded-md px-2.5 py-2 xl:px-3 text-sm transition hover:text-ink', onCv ? 'text-ink' : 'text-muted']}>CV</a>
       </li>
     </ul>
 
     <div class="flex items-center gap-2">
-      <button id="theme-toggle" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:border-accent hover:text-ink" aria-label="Switch to light theme">
+      <button id="theme-toggle" type="button" class="grid h-11 w-11 place-items-center rounded-lg border border-line text-muted transition hover:border-faint hover:text-ink" aria-label="Switch to light theme">
         <span class="theme-icon-dark"><Icon name="sun" /></span>
         <span class="theme-icon-light hidden"><Icon name="moon" /></span>
       </button>
-      <a href={url(site.cv)} download class="btn btn-primary btn-sm hidden sm:inline-flex"><Icon name="download" size={15} /> CV</a>
-      <button id="menu-btn" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+      <a href={url(site.cv)} download class="btn btn-sm hidden sm:inline-flex"><Icon name="download" size={15} /> CV</a>
+      <button id="menu-btn" type="button" class="grid h-11 w-11 place-items-center rounded-lg border border-line text-muted lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <Icon name="menu" />
       </button>
     </div>
   </nav>
 
-  <div id="mobile-menu" class="hidden border-t border-line bg-elev/95 backdrop-blur-xl lg:hidden">
+  <div id="mobile-menu" class="hidden border-t border-line bg-elev lg:hidden">
     <ul class="container-x grid gap-1 py-4">
       {links.map((l) => (
         <li><a href={href(l.id)} class="mobile-link block rounded-lg px-3 py-3 text-ink hover:bg-surface-2">{l.label}</a></li>
@@ -70,11 +70,10 @@ const onCv = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 <style>
   :global([data-theme='light']) .theme-icon-dark { display: none; }
   :global([data-theme='light']) .theme-icon-light { display: inline; }
-  .nav-link.is-active { color: var(--accent-ink); background: var(--accent-soft); }
+  .nav-link.is-active { color: var(--text); background: var(--surface-2); }
   #site-nav.scrolled {
-    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    background: var(--bg);
     border-color: var(--line);
-    backdrop-filter: blur(14px) saturate(140%);
   }
 </style>
 

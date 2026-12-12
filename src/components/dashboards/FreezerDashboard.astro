@@ -19,7 +19,7 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
 <div class="space-y-5">
   <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
     {kpis.map((x) => (
-      <div class="card spotlight kpi3d tilt p-4" data-tilt="8"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>
+      <div class="card kpi3d p-4"><dt class="text-xs text-muted">{x.label}</dt><dd class="mt-1 font-mono text-lg font-semibold">{x.value}</dd></div>
     ))}
   </dl>
 
@@ -30,12 +30,12 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
     <div class="mt-5 rounded-xl border border-line bg-surface-2/60 p-4">
       <label for="fz-age-range" class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span class="font-medium">Age the model <span class="text-muted">— drag to move through time</span></span>
-        <span class="font-mono text-accent-ink" id="fz-age-label">3–6 months</span>
+        <span class="font-mono text-ink" id="fz-age-label">3–6 months</span>
       </label>
       <input id="fz-age-range" type="range" class="range mt-3" min="0" max={data.refit_vs_static_degC.by_months_since_training.length - 1} step="1" value="0" />
       <dl class="mt-4 grid gap-3 sm:grid-cols-4" aria-live="polite">
         <div><dt class="text-xs text-muted">Fitted once</dt><dd class="font-mono text-xl font-semibold text-[var(--s2)]" id="fz-a-fo">—</dd></div>
-        <div><dt class="text-xs text-muted">Refitted / 91 days</dt><dd class="font-mono text-xl font-semibold text-accent-ink" id="fz-a-rf">—</dd></div>
+        <div><dt class="text-xs text-muted">Refitted / 91 days</dt><dd class="font-mono text-xl font-semibold text-ink" id="fz-a-rf">—</dd></div>
         <div><dt class="text-xs text-muted">No change</dt><dd class="font-mono text-xl font-semibold" id="fz-a-nc">—</dd></div>
         <div><dt class="text-xs text-muted">Refitting cuts error by</dt><dd class="font-mono text-xl font-semibold" id="fz-a-cut">—</dd></div>
       </dl>
@@ -56,7 +56,7 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
       <div class="relative h-80"><canvas id="fz-rank" role="img" aria-label="Bar chart of detector mean ranks against the 0.5 chance line."></canvas></div>
       <p class="mt-3 text-xs text-faint" id="fz-rank-note">30 days before the service visit (planned analysis).</p>
       <div id="fz-det" class="mt-4 rounded-xl border border-line bg-surface-2/60 p-4" aria-live="polite">
-        <p class="click-hint">▸ Click a bar to inspect a detector</p>
+        <p class="click-hint">Click a bar to inspect a detector.</p>
       </div>
     </Panel>
 
@@ -72,7 +72,7 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
     <div class="relative h-[17rem] sm:h-[28rem]">
       <canvas id="fz-3d" data-no-tilt class="block h-full w-full" role="img" aria-label="3D bar chart of mean rank for every sensitivity variant and detector, with a plane at 0.5 (chance). The same values are in the table below."></canvas>
     </div>
-    <p class="click-hint mt-2">▸ Drag to turn · hover for values · click a bar to load its variant · double-click to reset the view</p>
+    <p class="click-hint mt-2">Drag to turn it, hover for values, click a bar to load its variant, and double-click to reset the view.</p>
     <div class="mt-5 overflow-x-auto">
       <table class="w-full min-w-[34rem] border-separate border-spacing-1 text-center font-mono text-xs" id="fz-heat">
         <thead><tr><th class="text-left font-normal text-muted">Variant</th>{Object.keys(data.sensitivity_added_mean_rank.baseline).map((k) => <th class="font-normal text-muted">{k}</th>)}</tr></thead>
@@ -208,14 +208,14 @@ const alerts = [...data.alerts_added_analysis.rows].sort((a, b) => b.faults_aler
       return `<div class="rounded-lg bg-surface p-3 ${k === win ? 'ring-1 ring-accent' : ''}">
         <p class="text-xs text-muted">${label}</p>
         <p class="mt-1 font-mono text-lg font-semibold">${r.mean_rank.toFixed(3)}</p>
-        <p class="mt-1 font-mono text-[0.7rem] ${sig ? 'text-accent-ink' : 'text-faint'}">p ${pFmt(r.p_vs_chance)} · ${sig ? 'beats chance' : 'not significant'} · ${r.faults} faults</p>
+        <p class="mt-1 font-mono text-[0.7rem] ${sig ? 'text-ink' : 'text-faint'}">p ${pFmt(r.p_vs_chance)} · ${sig ? 'beats chance' : 'not significant'} · ${r.faults} faults</p>
       </div>`;
     };
     detBox.innerHTML = `
       <div class="flex items-center justify-between gap-2"><p class="font-semibold">${x.label}</p><button type="button" class="click-hint hover:text-ink" data-close>clear ✕</button></div>
       <div class="mt-3 grid gap-2 sm:grid-cols-2">${cell('planned', 'Before the visit')}${cell('added', 'Before first warm day')}</div>
       ${al ? `<p class="mt-3 text-xs text-muted">Alert rule: caught <b class="text-ink">${al.faults_alerted} of ${d.alerts_added_analysis.of_faults}</b> faults${al.median_lead_days != null ? `, median lead <b class="text-ink">${al.median_lead_days} days</b>` : ''}, ${al.alert_days_per_freezer_year} alert days per freezer-year.</p>` : ''}`;
-    detBox.querySelector('[data-close]')!.addEventListener('click', () => { picked = -1; detBox.innerHTML = '<p class="click-hint">▸ Click a bar to inspect a detector</p>'; rank.update(rankCfg as any); });
+    detBox.querySelector('[data-close]')!.addEventListener('click', () => { picked = -1; detBox.innerHTML = '<p class="click-hint">Click a bar to inspect a detector.</p>'; rank.update(rankCfg as any); });
     rank.update(rankCfg as any);
   };
   const rankCfg = () => {

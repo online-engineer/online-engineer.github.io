@@ -16,7 +16,6 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
 ---
 <Base title="CV" description="Academic CV of Victor Chimaobi Chukwu: mechanical engineering graduate researching predictive maintenance, predictive control and explainable machine learning.">
   <section class="cv-page relative pt-28 pb-20 sm:pt-32">
-    <div class="bg-grid no-print pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem]" aria-hidden="true"></div>
     <div class="container-x">
       <div class="mx-auto max-w-[54rem]">
         <div class="no-print flex flex-wrap items-center justify-between gap-3">
@@ -28,16 +27,16 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
         </div>
 
         <article class="cv-sheet card mt-6 p-6 sm:p-10 lg:p-12">
-          <header class="cv-head border-b-2 border-accent pb-5">
+          <header class="cv-head border-b-2 border-ink pb-5">
             <h1 class="text-[clamp(2.1rem,5vw,3.1rem)] font-extrabold leading-none tracking-[-0.035em]">{cv.name}</h1>
-            <p class="mt-3 font-semibold text-accent-ink">{cv.headline.join(' · ')}</p>
+            <p class="mt-3 font-semibold text-ink">{cv.headline.join(': ')}</p>
             {cv.contact.map((line) => (
               <p class="cv-contact mt-1.5 flex flex-wrap gap-x-2 text-sm text-muted">
                 {line.map((c, i) => (
                   <span class="whitespace-nowrap">
                     {i > 0 && <span aria-hidden="true" class="mr-2 text-faint">·</span>}
                     {c.label && <span>{c.label} </span>}
-                    {c.href ? <a href={c.href} target="_blank" rel="noopener" class="text-accent-ink hover:underline">{c.text}</a> : c.text}
+                    {c.href ? <a href={c.href} target="_blank" rel="noopener" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">{c.text}</a> : c.text}
                   </span>
                 ))}
               </p>
@@ -97,7 +96,7 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
                   <div>
                     <p class="text-sm font-semibold">{p.authors}</p>
                     {p.href
-                      ? <a href={p.href} target="_blank" rel="noopener" class="cv-pub-title text-accent-ink hover:underline">{p.title}</a>
+                      ? <a href={p.href} target="_blank" rel="noopener" class="cv-pub-title text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">{p.title}</a>
                       : <p class="cv-pub-title">{p.title}</p>}
                     <p class="cv-status" set:html={md(p.status)} />
                   </div>
@@ -115,7 +114,7 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
                   <div>
                     <p class="text-sm font-semibold">{p.authors}</p>
                     {p.href
-                      ? <a href={p.href} target="_blank" rel="noopener" class="cv-pub-title text-accent-ink hover:underline">{p.title}</a>
+                      ? <a href={p.href} target="_blank" rel="noopener" class="cv-pub-title text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">{p.title}</a>
                       : <p class="cv-pub-title">{p.title}</p>}
                     <p class="cv-status" set:html={md(p.status)} />
                   </div>
@@ -148,7 +147,7 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
             <h2 class="cv-h">Technical skills</h2>
             <dl class="grid gap-1.5">
               {cv.skills.map(([k, v]) => (
-                <div class="cv-skill"><dt class="inline font-semibold text-accent-ink">{k}:</dt> <dd class="inline text-ink/90">{v}</dd></div>
+                <div class="cv-skill"><dt class="inline font-semibold text-ink">{k}:</dt> <dd class="inline text-ink/90">{v}</dd></div>
               ))}
             </dl>
           </section>
@@ -173,13 +172,11 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
 <style>
   .cv-sec { margin-top: 1.9rem; }
   .cv-h {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent-ink);
-    padding-bottom: 0.45rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    color: var(--text);
+    padding-bottom: 0.35rem;
     margin-bottom: 0.85rem;
     border-bottom: 1px solid var(--line-strong);
   }
@@ -194,18 +191,18 @@ const md = (s: string) => esc(s).replace(LINK, (_m, t: string, h: string) => '<a
 
   .cv-list { margin-top: 0.45rem; display: grid; gap: 0.3rem; }
   .cv-list li { position: relative; padding-left: 1.05rem; line-height: 1.6; color: color-mix(in oklab, var(--text) 90%, transparent); }
-  .cv-list li::before { content: '▸'; position: absolute; left: 0; top: 0.02em; font-size: 0.8em; color: var(--accent); }
+  .cv-list li::before { content: '▸'; position: absolute; left: 0; top: 0.02em; font-size: 0.8em; color: var(--faint); }
   .cv-cols { grid-template-columns: 1fr; column-gap: 2rem; }
   @media (min-width: 640px) { .cv-cols { grid-template-columns: 1fr 1fr; } }
 
   .cv-pubs { display: grid; gap: 0.9rem; }
   .cv-pubs > li { display: grid; grid-template-columns: 1.6rem 1fr; }
   .cv-pubs > li + li { margin-top: 0; }
-  .cv-num { font-family: var(--font-mono); font-weight: 600; color: var(--accent-ink); padding-top: 0.05rem; }
+  .cv-num { font-family: var(--font-mono); font-weight: 600; color: var(--faint); padding-top: 0.05rem; }
   .cv-pub-title { display: block; margin-top: 0.1rem; font-weight: 650; line-height: 1.4; }
   .cv-status { margin-top: 0.2rem; font-size: 0.85rem; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
 
-  .cv-sheet :global(a:not(.btn)) { color: var(--accent-ink); }
+  .cv-sheet :global(a:not(.btn)) { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
   .cv-sheet :global(li a:hover), .cv-status :global(a:hover) { text-decoration: underline; }
   .cv-skill { line-height: 1.6; }
 

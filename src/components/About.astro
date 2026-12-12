@@ -8,19 +8,18 @@ import { url } from '../lib/url';
   <div class="container-x">
     <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
       <div data-reveal>
-        <p class="eyebrow">01 · About</p>
-        <h2 class="section-title mt-3">Engineering judgement, <span class="text-accent-ink">measured</span> in data.</h2>
+        <h2 class="section-title">Engineering judgement, measured in data.</h2>
         <div class="mt-6 space-y-4 leading-relaxed text-muted">
           {bio.map((p) => <p>{p}</p>)}
         </div>
-        <h3 class="mt-8 font-mono text-xs uppercase tracking-[0.14em] text-faint">Research interests</h3>
+        <h3 class="mt-8 text-sm text-ink font-semibold">Research interests</h3>
         <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-          {interests.map((t) => <li class="flex gap-2.5 rounded-lg border border-line bg-surface/60 px-3 py-2.5 text-sm text-ink/90"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>{t}</li>)}
+          {interests.map((t) => <li class="flex gap-2.5 rounded-lg border border-line bg-surface/60 px-3 py-2.5 text-sm text-ink/90"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-faint"></span>{t}</li>)}
         </ul>
       </div>
 
       <!-- Education highlight with convocation photo -->
-      <article class="card spotlight lift overflow-hidden" data-reveal style="--d:120ms">
+      <article class="card lift overflow-hidden" data-reveal style="--d:120ms">
         <div class="grid sm:grid-cols-[11rem_1fr] lg:grid-cols-1 xl:grid-cols-[11rem_1fr]">
           <div class="relative aspect-[4/5] sm:aspect-auto lg:aspect-[16/10] xl:aspect-auto">
             <Picture
@@ -34,16 +33,16 @@ import { url } from '../lib/url';
             />
           </div>
           <div class="p-6">
-            <p class="eyebrow flex items-center gap-2"><Icon name="cap" size={15} /> Education · {education.date}</p>
+            <p class="flex items-center gap-2 text-sm text-muted"><Icon name="cap" size={15} /> Education, {education.date}</p>
             <h3 class="mt-3 text-lg font-semibold leading-snug">{education.degree}</h3>
-            <p class="mt-1 font-medium text-accent-ink">{education.classification}</p>
+            <p class="mt-1 font-medium text-ink">{education.classification}</p>
             <p class="mt-1 font-mono text-sm text-ink">{education.gpa}</p>
             <p class="mt-1 text-sm text-muted">{education.school}</p>
             <p class="mt-4 text-sm text-muted"><span class="text-ink">Thesis:</span> <em>{education.thesis}</em></p>
             <p class="mt-4 text-xs text-faint">
-              <a class="underline decoration-dotted underline-offset-4 hover:text-accent-ink" href={`mailto:${site.email}?subject=Transcript%20request`}>{education.transcriptNote}</a>
+              <a class="underline decoration-dotted underline-offset-4 hover:underline underline-offset-4" href={`mailto:${site.email}?subject=Transcript%20request`}>{education.transcriptNote}</a>
             </p>
-            <a href={url('#certificates')} class="mt-4 inline-flex items-center gap-1 text-sm text-accent-ink hover:underline">View degree certificate <Icon name="arrow" size={14} /></a>
+            <a href={url('#certificates')} class="mt-4 inline-flex items-center gap-1 text-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current">View degree certificate <Icon name="arrow" size={14} /></a>
           </div>
         </div>
       </article>
@@ -54,8 +53,8 @@ import { url } from '../lib/url';
       <div class="mb-4 flex items-center justify-between">
         <p class="font-mono text-xs text-faint">// beyond the lab</p>
         <div class="flex gap-2">
-          <button type="button" class="strip-btn grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-ink" data-dir="-1" aria-label="Previous photos"><Icon name="arrow-left" size={16} /></button>
-          <button type="button" class="strip-btn grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:border-accent hover:text-ink" data-dir="1" aria-label="Next photos"><Icon name="arrow" size={16} /></button>
+          <button type="button" class="strip-btn grid h-11 w-11 place-items-center rounded-lg border border-line text-muted hover:border-faint hover:text-ink" data-dir="-1" aria-label="Previous photos"><Icon name="arrow-left" size={16} /></button>
+          <button type="button" class="strip-btn grid h-11 w-11 place-items-center rounded-lg border border-line text-muted hover:border-faint hover:text-ink" data-dir="1" aria-label="Next photos"><Icon name="arrow" size={16} /></button>
         </div>
       </div>
       <ul id="photo-strip" class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:thin]" tabindex="0" aria-label="Photos of Victor and his hands-on work">
@@ -72,7 +71,7 @@ import { url } from '../lib/url';
                 style={p.position ? `object-position:${p.position}` : undefined}
               />
               {p.caption && (
-                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pb-3 pt-10 font-mono text-xs text-white/90">{p.caption}</figcaption>
+                <figcaption class="absolute inset-x-0 bottom-0 bg-black/75 px-4 py-3 font-mono text-xs text-white/90">{p.caption}</figcaption>
               )}
             </figure>
           </li>

@@ -127,7 +127,7 @@ export const site = {
   orcidId: '0009-0003-3817-4401',
   cv: 'docs/Victor_Chukwu_CV.pdf',
   zip: 'docs/Victor_Chukwu_Documents.zip',
-  availability: 'Seeking Master’s / PhD research · also open to engineering, data science & AI roles',
+  availability: 'Seeking Master’s and PhD research positions, and open to engineering, data science and AI roles',
   /** one line under the headline on the home page */
   intro:
     'I use equipment sensor data, physics-based models and machine learning to detect faults early, explain what models see and control thermal and energy systems more efficiently, grounded in hands-on work on refrigeration plant and an 850 kVA diesel generator.',
@@ -694,7 +694,7 @@ export const experience = [
 export const education = {
   degree: 'B.Eng. Mechanical Engineering (Automotive Engineering option)',
   classification: 'Second Class Honours (Upper Division)',
-  gpa: 'CGPA 3.88/5.00 · final two years 4.63/5.00',
+  gpa: 'CGPA 3.88/5.00; final two years 4.63/5.00',
   school: 'Federal University of Technology Owerri (FUTO), Nigeria',
   date: 'July 2025',
   thesis: 'AI-Powered Energy Efficiency, Predictive Control, and Maintenance for Walk-In Cold Storage Systems',

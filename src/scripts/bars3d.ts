@@ -95,7 +95,7 @@ export function mountBars3D(canvas: HTMLCanvasElement, opts: Bars3DOptions) {
     // narrow canvases (phones): smaller labels, and long names are shortened
     const compact = w < 560;
     const fs = compact ? 9.5 : 11;
-    const monoFont = (wt = 500) => `${wt} ${fs}px 'Geist Mono Variable', ui-monospace, monospace`;
+    const monoFont = (wt = 500) => `${wt} ${fs}px 'IBM Plex Mono', ui-monospace, monospace`;
     ctx.font = monoFont();
     const clip = (t: string, max: number) => {
       if (ctx.measureText(t).width <= max) return t;
@@ -275,16 +275,16 @@ export function mountBars3D(canvas: HTMLCanvasElement, opts: Bars3DOptions) {
         const p = pj([X0 + c + 0.5, yOf(v) * ease, Z0 + r + 0.5]);
         const label = `${o.rows[r]} · ${o.cols[c]}`, val = fmt(v);
         const extra = o.describe?.(r, c, v) ?? '';
-        ctx.font = `600 13px 'Geist Variable', system-ui, sans-serif`;
+        ctx.font = `600 13px 'IBM Plex Sans Variable', system-ui, sans-serif`;
         const tw = Math.min(w - 8, Math.max(ctx.measureText(label).width, ctx.measureText(val).width, extra ? ctx.measureText(extra).width : 0) + 22);
         const th = extra ? 62 : 44;
         const bx = Math.min(w - tw - 4, Math.max(4, p[0] - tw / 2)), by = Math.max(4, p[1] - th - 12);
         ctx.fillStyle = css('--bg-elev'); ctx.strokeStyle = css('--line-strong'); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 8); ctx.fill(); ctx.stroke();
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillStyle = muted; ctx.font = `500 11px 'Geist Variable', system-ui, sans-serif`; ctx.fillText(label, bx + 10, by + 7);
-        ctx.fillStyle = text; ctx.font = `700 13px 'Geist Mono Variable', ui-monospace, monospace`; ctx.fillText(val, bx + 10, by + 23);
-        if (extra) { ctx.fillStyle = muted; ctx.font = `500 11px 'Geist Variable', system-ui, sans-serif`; ctx.fillText(extra, bx + 10, by + 42, tw - 20); }
+        ctx.fillStyle = muted; ctx.font = `500 11px 'IBM Plex Sans Variable', system-ui, sans-serif`; ctx.fillText(label, bx + 10, by + 7);
+        ctx.fillStyle = text; ctx.font = `700 13px 'IBM Plex Mono', ui-monospace, monospace`; ctx.fillText(val, bx + 10, by + 23);
+        if (extra) { ctx.fillStyle = muted; ctx.font = `500 11px 'IBM Plex Sans Variable', system-ui, sans-serif`; ctx.fillText(extra, bx + 10, by + 42, tw - 20); }
       }
     }
   };

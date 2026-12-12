@@ -3,7 +3,7 @@
 interface Props { title: string; subtitle?: string; class?: string }
 const { title, subtitle, class: cls = '' } = Astro.props;
 ---
-<figure class:list={['card panel3d spotlight tilt p-5 sm:p-6', cls]} data-tilt="1.5">
+<figure class:list={['card panel3d p-5 sm:p-6', cls]}>
   <figcaption>
     <h3 class="font-semibold">{title}</h3>
     {subtitle && <p class="mt-1 max-w-3xl text-sm text-muted">{subtitle}</p>}
