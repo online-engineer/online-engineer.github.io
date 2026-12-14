@@ -556,6 +556,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Preprint', href: 'https://doi.org/10.20944/preprints202611.2785.v1' },
+      { label: 'GitHub', href: 'https://github.com/online-engineer/sme-renewable-pathways' },
       { label: 'Code & results DOI', href: 'https://doi.org/10.5281/zenodo.23374219' },
     ],
     cover: { src: eu5, caption: 'SHAP theme importance for purchased vs on-site renewables.' },
@@ -584,6 +585,7 @@ export const publications = [
     project: 'eu-energy-pathways',
     links: [
       { label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202611.2785.v1' },
+      { label: 'GitHub', href: 'https://github.com/online-engineer/sme-renewable-pathways' },
       { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.23374219' },
     ],
   },
@@ -596,6 +598,7 @@ export const publications = [
     project: 'ann-mpc-cold-storage',
     links: [
       { label: 'Preprint DOI', href: 'https://doi.org/10.20944/preprints202612.0363.v1' },
+      { label: 'GitHub', href: 'https://github.com/online-engineer/ann-mpc-cold-storage' },
       { label: 'Code DOI', href: 'https://doi.org/10.5281/zenodo.23375494' },
     ],
   },

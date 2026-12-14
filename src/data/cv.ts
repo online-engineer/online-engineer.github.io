@@ -121,7 +121,7 @@ export const cv = {
     'ULT freezer fault detection: code, analysis protocol and results on [GitHub](https://github.com/online-engineer/ult-freezer-fault-detection), archived at [doi.org/10.5281/zenodo.24794115](https://doi.org/10.5281/zenodo.24794115).',
     'Stable vs correct explanations: code, analysis plans and data on [GitHub](https://github.com/online-engineer/stable-explanations-pdm), archived at [doi.org/10.5281/zenodo.24765344](https://doi.org/10.5281/zenodo.24765344).',
     'ANN-MPC cold storage: MATLAB/Simulink models and figures on [GitHub](https://github.com/online-engineer/ann-mpc-cold-storage), archived at [doi.org/10.5281/zenodo.23375494](https://doi.org/10.5281/zenodo.23375494).',
-    'EU SME energy pathways: full analysis code archived at [doi.org/10.5281/zenodo.23374219](https://doi.org/10.5281/zenodo.23374219).',
+    'EU SME energy pathways: Python notebooks and results on [GitHub](https://github.com/online-engineer/sme-renewable-pathways) (survey data not included), archived at [doi.org/10.5281/zenodo.23374219](https://doi.org/10.5281/zenodo.23374219).',
   ],
 
   work: [
